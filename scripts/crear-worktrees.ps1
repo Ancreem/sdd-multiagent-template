@@ -17,6 +17,7 @@ $worktreesRoot = Join-Path $parentDir "$repoName-worktrees"
 $agentes = @(
     @{ Carpeta = "opencode-spec"; Rama = "agente/opencode-spec" },
     @{ Carpeta = "claude-impl";   Rama = "agente/claude-impl" },
+    @{ Carpeta = "claude-bugs";   Rama = "agente/claude-bugs" },
     @{ Carpeta = "qa-pruebas";    Rama = "agente/qa-pruebas" }
 )
 

@@ -16,9 +16,10 @@ Este archivo es la **fuente única** de reglas para cualquier agente de IA que t
 ## 0. Antes de tocar nada
 
 1. **[docs/REQUERIMIENTOS.md](docs/REQUERIMIENTOS.md)** dice *qué debe hacer* la app y *por qué* (ids `RF`/`RN`/`RT`, estados e historial).
-2. **El código y las pruebas** dicen *qué hace hoy*. Si no coinciden, declara la diferencia; manda el requerimiento confirmado.
-3. **Grafo de código primero (`codebase-memory-mcp`):** prioriza consultas al grafo (`get_file_outline`, `search_graph`, `get_code_snippet`, `trace_path`) antes de leer archivos completos de más de 300 líneas.
-4. **Memoria persistente (`engram`):** consulta recuerdos de `<SLUG-PROYECTO>` solo como pista verificable contra el código real. Nunca guardes secretos ni datos privados en Engram.
+2. **[docs/BUGS.md](docs/BUGS.md)** separa el triaje y corrección de bugs del desarrollo principal (`specs/` y `docs/REQUERIMIENTOS.md`). Todo reporte se clasifica antes de tocar código en `Bug real`, `Intencional (prevención)` o `Cambio nuevo`.
+3. **El código y las pruebas** dicen *qué hace hoy*. Si no coinciden, declara la diferencia; manda el requerimiento confirmado.
+4. **Grafo de código primero (`codebase-memory-mcp`):** prioriza consultas al grafo (`get_file_outline`, `search_graph`, `get_code_snippet`, `trace_path`) antes de leer archivos completos de más de 300 líneas.
+5. **Memoria persistente (`engram`):** consulta recuerdos de `<SLUG-PROYECTO>` solo como pista verificable contra el código real. Nunca guardes secretos ni datos privados en Engram.
 
 ## 1. Flujo SDD y aislamiento por fases
 

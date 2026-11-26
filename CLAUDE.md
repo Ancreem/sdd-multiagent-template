@@ -12,7 +12,7 @@ Las reglas globales viven en [AGENTS.md](AGENTS.md). Si algo aquí contradice a 
 - **PROHIBIDO explorar todo el repositorio sin permiso explícito.** No hagas búsquedas globales masivas ni leas archivos largos completos si el encargo ya indica un rango.
 - **Grafo de código primero:** consulta `codebase-memory-mcp` antes de abrir archivos de más de 300 líneas.
 - **Lee ÚNICAMENTE:**
-  1. `specs/<id>-<slug>/design.md` y la tarea puntual en `tasks.md`.
+  1. `specs/<id>-<slug>/design.md` y la tarea puntual en `tasks.md`, **o** la ficha `BUG-xxx` en [docs/BUGS.md](docs/BUGS.md) cuando estés en modo corrección de bugs ya clasificados como `Bug real` y aprobados (preferiblemente en el worktree `claude-bugs`).
   2. El fragmento pertinente de la prueba previa fallida en `<CARPETA-PRUEBAS>/`.
   3. Los tramos exactos del código de producción que vas a editar.
   4. El digest de skills aplicable en `.atl/skill-registry.md` (si existe).

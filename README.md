@@ -42,6 +42,7 @@ Este repositorio es vivo: cada vez que en un proyecto real se refine una regla, 
 - `agents/explorer-spec.md` — Contrato de OpenCode (exploración y redacción de `specs/`).
 - `specs/README.md` — Convención de `proposal.md`, `requirements.md`, `design.md` y `tasks.md`.
 - `docs/REQUERIMIENTOS.md` — Plantilla de registro oficial de requerimientos confirmados.
+- `docs/BUGS.md` — Triaje y cola separada de bugs (`Bug real` vs `Intencional (prevención)` vs `Cambio nuevo`) para el agente dedicado `claude-bugs`.
 - `docs/HERRAMIENTAS_IA.md` — Catálogo de MCPs (`codebase-memory-mcp`, `engram`, etc.), runtime y skills del flujo.
 - `openspec/config.yaml`, `.pi/`, `.mcp.json`, `opencode.json`, `.cbmignore` — Configuración MCP, OpenSpec y cortafuegos de privacidad.
-- `scripts/crear-worktrees.ps1` — Script para crear los 3 `git worktree` aislados (`opencode-spec`, `claude-impl`, `qa-pruebas`).
+- `scripts/crear-worktrees.ps1` — Script para crear los 4 `git worktree` aislados (`opencode-spec`, `claude-impl`, `claude-bugs`, `qa-pruebas`).
