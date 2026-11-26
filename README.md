@@ -4,8 +4,68 @@ Plantilla reutilizable para trabajar con **Spec-Driven Development (SDD)**, **TD
 
 - **Antigravity CLI (`agy`)**: Orquestador SDD, auditor de specs, autor de pruebas previas (TDD Rojo), QA, líder de Git/PRs y único encargado de actualizar `docs/REQUERIMIENTOS.md`.
 - **OpenCode (modelos gratuitos)**: Explorador de solo lectura y redactor de especificaciones en `specs/<id>-<slug>/`.
-- **Claude Code Pro (`claude`)**: Implementador quirúrgico exclusivo (TDD Verde + Refactor) con mínimo gasto de cuota.
+- **Claude Code Pro (`claude`)**: Implementador quirúrgico exclusivo (TDD Verde + Refactor) con mínimo gasto de cuota (`claude-impl` para features y `claude-bugs` para bugs reales).
 - **PI Agent + Gentle AI**: Router de fases SDD, *Skill Digestion* y puente con memoria persistente.
+
+## Flujo de Trabajo y Comunicación Multi-Agente (SDD + TDD)
+
+```mermaid
+flowchart TD
+    %% Estilos
+    classDef human fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#fff
+    classDef orchestrator fill:#0f172a,stroke:#a855f7,stroke-width:2px,color:#fff
+    classDef freeAgent fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#fff
+    classDef paidAgent fill:#451a03,stroke:#fbbf24,stroke-width:2px,color:#fff
+    classDef memory fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,stroke-dasharray: 5 5,color:#fff
+
+    User(["👤 Humano / Arquitecto"]):::human
+
+    subgraph Orquestacion ["Orquestación y Control (PI Agent + Antigravity CLI)"]
+        Lead["🧠 Orquestador Líder y Triaje<br/>(PI Agent / Antigravity CLI)"]:::orchestrator
+        Red["🔴 TDD Rojo & QA<br/>(Antigravity CLI: tests/)"]:::orchestrator
+        Git["🚀 Verificación, Git/PR y Registro<br/>(Antigravity CLI)"]:::orchestrator
+    end
+
+    subgraph Ejecucion ["Subagentes Aislados por Fase (git worktree)"]
+        Spec["📝 Spec Author & Explorer<br/>(OpenCode - Modelos Gratis)<br/>worktree: opencode-spec"]:::freeAgent
+        Impl["⚡ Implementador Quirúrgico<br/>(Claude Code Pro - TDD Verde)<br/>worktree: claude-impl"]:::paidAgent
+        Bugs["🐛 Corrector de Bugs Reales<br/>(Claude Code Pro - TDD Verde)<br/>worktree: claude-bugs"]:::paidAgent
+    end
+
+    subgraph Memoria ["Capa de Memoria y Contexto Compartido"]
+        SpecsDir[("📂 specs/<br/>(proposal, requirements, design, tasks)")]:::memory
+        BugsDoc[("🐞 docs/BUGS.md<br/>(Bug real / Prevención / Cambio)")]:::memory
+        ReqDoc[("📘 docs/REQUERIMIENTOS.md<br/>(Fuente oficial confirmada)")]:::memory
+        Engram[("🧠 Engram SQLite<br/>(Decisiones y Aprendizajes)")]:::memory
+        CodeGraph[("🕸️ codebase-memory-mcp<br/>(Grafo de Símbolos)")]:::memory
+        Skills[("📋 .atl/skill-registry.md<br/>(Skills Digeridas)")]:::memory
+    end
+
+    %% Flujo Principal SDD + Triaje de Bugs
+    User -->|"1. Solicita feature / cambio / bug"| Lead
+    Lead <-->|"Consulta estado e índice"| Engram
+    Lead <-->|"Selecciona skill digerida"| Skills
+    Lead <-->|"Contrasta reglas confirmadas"| ReqDoc
+    Lead -->|"2a. Delega exploración (Feature/Cambio)"| Spec
+    Lead -->|"2b. Triaje de reporte"| BugsDoc
+    Spec <-->|"Navega símbolos sin leer todo"| CodeGraph
+    Spec -->|"3. Genera borradores"| SpecsDir
+    Spec -.->|"Guarda hallazgos"| Engram
+
+    SpecsDir -->|"4. Checkpoint Humano"| User
+    BugsDoc -->|"Bug real aprobado"| Red
+    User -->|"Aprueba especificaciones"| Red
+
+    Red -->|"5a. Escribe tests en Rojo (Feature)"| Impl
+    Red -->|"5b. Escribe test en Rojo (Bug real)"| Bugs
+    Impl <-->|"Consulta firmas puntuales"| CodeGraph
+    Bugs <-->|"Consulta firmas puntuales"| CodeGraph
+    Impl -->|"6. Código mínimo en Verde"| Git
+    Bugs -->|"6. Fix mínimo en Verde"| Git
+    Git -->|"7. Corre suite QA, actualiza diagrama y abre PR"| User
+    Git -.->|"Persiste resumen y re-indexa"| Engram
+    User -->|"8. Confirma en local → actualiza registro"| ReqDoc
+```
 
 ## MCPs y Skills incluidos
 

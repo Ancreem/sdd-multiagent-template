@@ -41,6 +41,7 @@
    - Commit 1: prueba previa (`<CARPETA-PRUEBAS>/`).
    - Commit 2: implementación.
    - Commit 3 (solo tras confirmación humana en local): actualización de `docs/REQUERIMIENTOS.md`.
+   - **Regla de Diagrama Vivo:** cada vez que se modifique un rol de agente, se agregue un MCP/herramienta o cambie el flujo SDD/TDD en `AGENTS.md` o `agents/`, actualizar automáticamente el diagrama Mermaid en `README.md` antes de crear el Pull Request.
    - Tras merge a `main`, re-indexar `codebase-memory-mcp` y guardar la decisión sanitizada en `engram`.
 
 ## 3. Prohibiciones absolutas

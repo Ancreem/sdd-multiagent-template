@@ -57,4 +57,5 @@ Nunca subas a Git, ni envíes a modelos externos gratuitos (OpenCode), ni incluy
 
 - Ningún agente ejecuta `git commit`, `git push`, creación/fusión de PR ni despliegue sin **autorización explícita** de la dueña del proyecto.
 - `docs/REQUERIMIENTOS.md` lo actualiza **únicamente Antigravity** después de que la dueña confirme el cambio en local (salvo pasar un requerimiento existente a «En cambio» al iniciar su modificación).
+- **Regla de Diagrama Vivo:** cada vez que se modifique un rol de agente, se agregue un MCP/herramienta o cambie el flujo SDD/TDD en `AGENTS.md` o `agents/`, el orquestador (**Antigravity CLI**) debe actualizar automáticamente el diagrama Mermaid en `README.md` antes de crear el Pull Request.
 - Un cambio = un propósito. Mantén diffs pequeños y limpios.
