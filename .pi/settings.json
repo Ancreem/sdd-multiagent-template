@@ -1,0 +1,37 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "packages": [
+    "npm:gentle-pi",
+    "npm:gentle-engram"
+  ],
+  "sdd": {
+    "config": "openspec/config.yaml",
+    "phasesConfig": ".pi/sdd.json",
+    "skillRegistry": ".atl/skill-registry.md",
+    "skillSources": [
+      ".claude/skills",
+      "agents"
+    ]
+  },
+  "memory": {
+    "provider": "engram",
+    "project": "<SLUG-PROYECTO>"
+  },
+  "privacy": {
+    "respectIgnoreFiles": [
+      ".gitignore",
+      ".cbmignore"
+    ],
+    "denyPaths": [
+      ".env",
+      ".env.*",
+      "*.db",
+      "*.sqlite",
+      "*.sqlite3",
+      "*.pem",
+      "*.key",
+      ".claude/settings.local.json"
+    ],
+    "forbidUnofficialClaudeProSessionApi": true
+  }
+}

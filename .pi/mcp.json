@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "toolPrefix": "mcp",
+    "idleTimeout": 10
+  },
+  "mcpServers": {
+    "engram": {
+      "command": "engram",
+      "args": ["mcp", "--tools=agent", "--project", "<SLUG-PROYECTO>"],
+      "lifecycle": "lazy"
+    },
+    "codebase-memory-mcp": {
+      "command": "codebase-memory-mcp",
+      "args": [],
+      "lifecycle": "lazy"
+    }
+  }
+}

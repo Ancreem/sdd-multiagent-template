@@ -1,0 +1,44 @@
+# Calibración OpenSpec / SDD — <NOMBRE-PROYECTO>
+schema: spec-driven
+
+project:
+  name: <SLUG-PROYECTO>
+  language: es
+  specs_dir: specs
+  requirements_source: docs/REQUERIMIENTOS.md
+  skill_registry: .atl/skill-registry.md
+
+mode:
+  workflow: interactive
+  human_checkpoint_before:
+    - tdd-red
+    - sdd-apply
+    - git-commit
+    - git-push
+    - deploy
+  strict_tdd: true
+  test_author: antigravity-cli
+  implementer: claude-code-pro
+  explorer: opencode-free
+
+search_strategy:
+  mode: hybrid
+  threshold_lines: 300
+  rag:
+    mcp_server: codebase-memory-mcp
+    mcp_tool: search_graph
+    outline_tool: get_file_outline
+    snippet_tool: get_code_snippet
+    reindex_tool: index_repository
+    ignore_file: .cbmignore
+
+memory:
+  provider: engram
+  project: "<SLUG-PROYECTO>"
+  mcp_server: engram
+  sanitize_private_data: true
+
+testing:
+  full_suite: "<COMANDO-PRUEBAS>"
+  single_test: "<COMANDO-PRUEBA-PUNTUAL>"
+  pre_commit: "<COMANDO-ANTES-COMMIT>"

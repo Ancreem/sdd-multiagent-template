@@ -1,0 +1,31 @@
+# Exclusiones obligatorias para codebase-memory-mcp
+# Ninguna de estas rutas puede entrar al grafo de código ni a consultas de agentes.
+
+# Datos reales y bases de datos
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.claude/settings.local.json
+
+# Dependencias y artefactos generados
+.atl/
+node_modules/
+vendor/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.log
+dist/
+build/

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "engram": {
+      "command": "engram",
+      "args": ["mcp", "--tools=agent", "--project", "<SLUG-PROYECTO>"]
+    },
+    "codebase-memory-mcp": {
+      "command": "codebase-memory-mcp",
+      "args": ["--tool-profile=analysis"]
+    }
+  }
+}

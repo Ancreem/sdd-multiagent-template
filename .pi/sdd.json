@@ -1,0 +1,71 @@
+{
+  "showSddGuide": true,
+  "mode": "interactive",
+  "strictTdd": true,
+  "skillRegistry": ".atl/skill-registry.md",
+  "openspecConfig": "openspec/config.yaml",
+  "default": {
+    "executor": "subagent",
+    "skillDigestion": true
+  },
+  "phases": {
+    "sdd-explore": {
+      "executor": "external-handoff",
+      "tool": "opencode",
+      "profile": "free-models",
+      "contract": "agents/explorer-spec.md",
+      "readOnlyCode": true,
+      "mcpTools": ["codebase-memory-mcp", "engram"]
+    },
+    "sdd-propose": {
+      "executor": "external-handoff",
+      "tool": "opencode",
+      "profile": "free-models",
+      "contract": "agents/explorer-spec.md",
+      "writesOnly": "specs/<id>-<slug>/proposal.md"
+    },
+    "sdd-spec": {
+      "executor": "external-handoff",
+      "tool": "opencode",
+      "profile": "free-models",
+      "contract": "agents/explorer-spec.md",
+      "writesOnly": "specs/<id>-<slug>/requirements.md"
+    },
+    "sdd-design": {
+      "executor": "external-handoff",
+      "tool": "opencode",
+      "profile": "free-models",
+      "contract": "agents/explorer-spec.md",
+      "writesOnly": "specs/<id>-<slug>/design.md"
+    },
+    "sdd-tasks": {
+      "executor": "external-handoff",
+      "tool": "opencode",
+      "profile": "free-models",
+      "contract": "agents/explorer-spec.md",
+      "writesOnly": "specs/<id>-<slug>/tasks.md",
+      "humanCheckpointAfter": true
+    },
+    "sdd-tdd-red": {
+      "executor": "external-handoff",
+      "tool": "antigravity-cli",
+      "contract": "agents/qa-git-leader.md",
+      "writesOnly": "<CARPETA-PRUEBAS>/",
+      "requireFailingTestBeforeApply": true
+    },
+    "sdd-apply": {
+      "executor": "external-handoff",
+      "tool": "claude-code-pro",
+      "contract": "CLAUDE.md",
+      "forbidEditing": ["<CARPETA-PRUEBAS>/**", "docs/REQUERIMIENTOS.md", ".claude/**"],
+      "mcpTools": ["codebase-memory-mcp", "engram"]
+    },
+    "sdd-verify": {
+      "executor": "external-handoff",
+      "tool": "antigravity-cli",
+      "contract": "agents/qa-git-leader.md",
+      "gitAndPrOwner": "antigravity-cli",
+      "requireHumanApprovalForGit": true
+    }
+  }
+}
