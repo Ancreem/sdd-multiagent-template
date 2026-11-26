@@ -22,12 +22,12 @@ flowchart TD
 
     subgraph Orquestacion ["Orquestación y Control (PI Agent + Antigravity CLI)"]
         Lead["🧠 Orquestador Líder y Triaje<br/>(PI Agent / Antigravity CLI)"]:::orchestrator
-        Red["🔴 TDD Rojo & QA<br/>(Antigravity CLI: tests/)"]:::orchestrator
         Git["🚀 Verificación, Git/PR y Registro<br/>(Antigravity CLI)"]:::orchestrator
     end
 
     subgraph Ejecucion ["Subagentes Aislados por Fase (git worktree)"]
         Spec["📝 Spec Author & Explorer<br/>(OpenCode - Modelos Gratis)<br/>worktree: opencode-spec"]:::freeAgent
+        Red["🔴 TDD Rojo & QA<br/>(Antigravity CLI: tests/)<br/>worktree: qa-pruebas"]:::orchestrator
         Impl["⚡ Implementador Quirúrgico<br/>(Claude Code Pro - TDD Verde)<br/>worktree: claude-impl"]:::paidAgent
         Bugs["🐛 Corrector de Bugs Reales<br/>(Claude Code Pro - TDD Verde)<br/>worktree: claude-bugs"]:::paidAgent
     end
@@ -81,14 +81,17 @@ Consulta el detalle completo en [docs/HERRAMIENTAS_IA.md](docs/HERRAMIENTAS_IA.m
 
 1. Haz clic en **"Use this template"** en GitHub (o copia los archivos a la raíz de un repositorio existente sin sobrescribir tu código).
 2. Reemplaza los marcadores `<NOMBRE-PROYECTO>`, `<SLUG-PROYECTO>`, `<COMANDO-PRUEBAS>`, `<COMANDO-PRUEBA-PUNTUAL>`, `<CARPETA-PRUEBAS>` y `<RUTAS-PRIVADAS>` en:
-   - `AGENTS.md`, `CLAUDE.md`, `agents/explorer-spec.md`, `agents/qa-git-leader.md`
-   - `openspec/config.yaml`, `.mcp.json`, `.pi/mcp.json`, `.pi/settings.json`, `opencode.json`, `.cbmignore`
+    - `AGENTS.md`, `CLAUDE.md`, `agents/explorer-spec.md`, `agents/qa-git-leader.md`
+    - `openspec/config.yaml`, `.mcp.json`, `.pi/mcp.json`, `.pi/settings.json`, `opencode.json`, `.cbmignore`
+    - `README.md`: el marcador `<CARPETA-PRUEBAS>` también aplica al nodo `Red` del diagrama Mermaid (`tests/`).
 3. Haz commit inicial de la configuración en tu rama base (`main` o `develop`).
-4. Crea los 3 entornos aislados por agente ejecutando:
-   ```powershell
-   .\scripts\crear-worktrees.ps1
-   ```
-   *(También puedes pedirle a Antigravity que aplique la skill global `sdd-multiagente-setup` para adaptarlo automáticamente.)*
+4. Crea los 4 entornos aislados por agente ejecutando:
+
+    ```powershell
+    .\scripts\crear-worktrees.ps1
+    ```
+
+    *(También puedes pedirle a Antigravity que aplique la skill global `sdd-multiagente-setup` para adaptarlo automáticamente.)*
 
 ## Evolución continua del flujo
 
