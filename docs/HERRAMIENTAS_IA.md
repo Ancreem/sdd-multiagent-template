@@ -28,11 +28,15 @@ Este documento describe los complementos (servidores **MCP**, runtime SDD y **sk
 
 ## 2. Runtime SDD y herramientas complementarias
 
-| Herramienta | Rol en el flujo | Configuración |
+| Herramienta | Rol en el flujo (Opción 3) | Configuración |
 |---|---|---|
-| **PI Agent (`pi`) + Gentle AI** (`gentle-pi`, `gentle-engram`) | Router de fases SDD, índice compacto de *Skill Digestion* (`.atl/skill-registry.md`, excluido de Git) y puente con Engram. | `.pi/settings.json`, `.pi/sdd.json`, `.pi/mcp.json`, `openspec/config.yaml` |
-| **GitHub Copilot** *(opcional)* | Autocompletado en IDE, sintaxis rápida y segunda opinión opcional en Pull Requests. | `.github/copilot-instructions.md` |
-| **`git worktree`** | Aislamiento físico por agente (`opencode-spec`, `claude-impl`, `qa-pruebas`) para trabajar en ramas fijas sin pisar archivos ni copiar datos ignorados. | `scripts/crear-worktrees.ps1` |
+| **Scripts locales (`scripts/ciclo-local.py`, 0 tokens)** | Sincronización de worktrees en lectura (`sync`) y verificación compacta (`verificar` con `<COMANDO-PRUEBAS>` y `<COMANDO-VERIFICACION>`). | `scripts/ciclo-local.py`, `.pi/sdd.json` |
+| **PI Agent (`pi`) + Gentle AI** (`gentle-pi`, `gentle-engram`) | Orquestador de rutina (Fase 0, `engram`, `codebase-memory-mcp`, `.atl/skill-registry.md`, despacho a OpenCode y `ciclo-local.py`) con rotación gratuita (1 principal + ≥2 respaldos). | `agents/pi-dispatcher.md`, `.pi/settings.json`, `.pi/sdd.json`, `.pi/mcp.json`, `openspec/config.yaml` |
+| **OpenCode** (modelos gratuitos con rotación) | Explorador y redactor de `specs/` (`opencode-spec`), borradores de pruebas no críticas (auditados por `agy`) y **Ruta rápida** (<15 líneas texto/CSS) con 1 principal + ≥2 respaldos. | `agents/explorer-spec.md`, `opencode.json` |
+| **Antigravity CLI (`agy`)** | **Arquitecto Auditor y Gatekeeper** (`qa-pruebas`): audita specs/borradores, escribe/endurece TDD Rojo crítico, delega TDD Verde complejo a Claude, valida QA, ejecuta Git/PR y actualiza `docs/REQUERIMIENTOS.md`. | `agents/qa-git-leader.md` |
+| **Claude Code Pro (`claude`)** | Implementador quirúrgico (`claude-impl` y `claude-bugs`, `ub-mode`, **SIN subagentes**) exclusivo para lógica de negocio, backend, seguridad y frontend complejo. | `CLAUDE.md`, `.mcp.json` |
+| **GitHub Copilot** *(opcional, gratuito)* | Autocompletado en IDE, sintaxis rápida y segunda opinión opcional en Pull Requests. | `.github/copilot-instructions.md` |
+| **`git worktree`** | Aislamiento físico por agente (`opencode-spec`, `qa-pruebas`, `claude-impl`, `claude-bugs`) para trabajar en ramas fijas sin pisar archivos ni copiar datos ignorados. | `scripts/crear-worktrees.ps1` |
 | **GitHub CLI (`gh`)** | Creación y revisión de Pull Requests (ejecutado exclusivamente por Antigravity con permiso explícito). | — |
 
 ---

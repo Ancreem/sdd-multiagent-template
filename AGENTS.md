@@ -1,15 +1,17 @@
-# AGENTS.md — Reglas globales del repositorio y mapa SDD
+# AGENTS.md — Reglas globales del repositorio y mapa SDD (Opción 3)
 
 Este archivo es la **fuente única** de reglas para cualquier agente de IA que trabaje en **<NOMBRE-PROYECTO>**. Los contratos específicos de cada agente solo añaden sus límites propios y remiten aquí. Si una regla contradice un requerimiento confirmado en [docs/REQUERIMIENTOS.md](docs/REQUERIMIENTOS.md), **manda el requerimiento**.
 
-## Instrucciones y contratos por agente
+## Instrucciones y contratos por agente (Reparto Opción 3)
 
 | Agente / Herramienta | Rol en el arnés SDD | Contrato |
 |---|---|---|
-| **Antigravity CLI (`agy`)** | Orquestador SDD, autor de pruebas previas (TDD Rojo), QA/Verifier, líder de Git/PRs y registro de requerimientos | [agents/qa-git-leader.md](agents/qa-git-leader.md) |
-| **Claude Code Pro (`claude`)** | Implementador quirúrgico exclusivo (TDD Verde + Refactor) sobre tareas atómicas de `specs/` | [CLAUDE.md](CLAUDE.md) |
-| **OpenCode** (modelos gratuitos) | Explorador de solo lectura y redactor de especificaciones en `specs/` | [agents/explorer-spec.md](agents/explorer-spec.md) |
-| **PI Agent (`pi`) + Gentle AI** | Router de fases (`.pi/sdd.json`), *Skill Digestion* (`.atl/skill-registry.md`), `openspec/config.yaml` y puente con Engram | [.pi/settings.json](.pi/settings.json), [.pi/sdd.json](.pi/sdd.json), [openspec/config.yaml](openspec/config.yaml) |
+| **Scripts locales (0 tokens)** | Sincronización de worktrees en solo lectura (`sync`) y verificación compacta (`verificar`: ≤5 líneas si pasa, solo el error exacto si falla) | [scripts/ciclo-local.py](scripts/ciclo-local.py) |
+| **PI Agent (`pi`) + Gentle AI** | Orquestador de rutina (Fase 0, `engram`, `codebase-memory-mcp`, `.atl/skill-registry.md`, despacho a OpenCode, `scripts/ciclo-local.py` y resumen compacto hacia `agy`). Rotación gratuita en `.pi/sdd.json` | [agents/pi-dispatcher.md](agents/pi-dispatcher.md), [.pi/settings.json](.pi/settings.json), [.pi/sdd.json](.pi/sdd.json) |
+| **OpenCode** (modelos gratuitos con rotación) | Fase 1–2 (`specs/`), borradores de pruebas no críticas en `<CARPETA-PRUEBAS>/` (auditados por `agy`) y **Ruta rápida** (<15 líneas de texto/CSS fuera de lógica crítica, backend y seguridad) | [agents/explorer-spec.md](agents/explorer-spec.md), [opencode.json](opencode.json) |
+| **Antigravity CLI (`agy`)** | **Arquitecto Auditor y Gatekeeper:** audita specs y borradores de OpenCode, escribe/endurece TDD Rojo crítico, delega TDD Verde complejo a Claude, valida QA, ejecuta Git/PR y actualiza `docs/REQUERIMIENTOS.md` | [agents/qa-git-leader.md](agents/qa-git-leader.md) |
+| **Claude Code Pro (`claude`)** | Implementador quirúrgico exclusivo (TDD Verde + Refactor, `ub-mode`, **SIN subagentes**) para lógica de negocio, backend, seguridad y frontend complejo (`claude-impl` / `claude-bugs`) | [CLAUDE.md](CLAUDE.md) |
+| **GitHub Copilot** *(opcional, gratuito)* | Autocompletado en IDE, sintaxis rápida y segunda opinión en Pull Requests | [.github/copilot-instructions.md](.github/copilot-instructions.md) |
 
 ---
 
@@ -21,41 +23,52 @@ Este archivo es la **fuente única** de reglas para cualquier agente de IA que t
 4. **Grafo de código primero (`codebase-memory-mcp`):** prioriza consultas al grafo (`get_file_outline`, `search_graph`, `get_code_snippet`, `trace_path`) antes de leer archivos completos de más de 300 líneas.
 5. **Memoria persistente (`engram`):** consulta recuerdos de `<SLUG-PROYECTO>` solo como pista verificable contra el código real. Nunca guardes secretos ni datos privados en Engram.
 
-## 1. Flujo SDD y aislamiento por fases
+## 1. Flujo SDD, Delegation Harness y rotación de modelos gratuitos
 
 ```
-Fase 0 (Antigravity) ─► Fase 1-2 (OpenCode → specs/) ─► Checkpoint Humano
-  ─► Fase 2.5 TDD Rojo (Antigravity → <CARPETA-PRUEBAS>/)
-  ─► Fase 3 TDD Verde (Claude Code → código de producción)
-  ─► Fase 4 QA, Diff, Git/PR (Antigravity) ─► Confirmación Humana ─► docs/REQUERIMIENTOS.md
+Fase 0 (scripts/ciclo-local.py 0 tokens + PI Agent) ─► Delegation Harness:
+  ├─ Ruta rápida (<15 líneas texto/CSS fuera de lógica crítica/backend/seguridad):
+  │    micro-spec (OpenCode) ─► Auditoría + QA/Git (Antigravity)
+  └─ Ruta completa SDD (features, backend, frontend complejo, seguridad, cálculos):
+       Fase 1-2 (OpenCode → specs/) ─► Auditoría (Antigravity) ─► Checkpoint Humano
+       ─► Fase 2.5 TDD Rojo (Antigravity → <CARPETA-PRUEBAS>/; borrador no crítico opcional OpenCode)
+       ─► Fase 3 TDD Verde (Claude Code Pro, ub-mode, SIN subagentes → código de producción)
+       ─► Fase 4 QA, Diff, ciclo-local.py, Git/PR (Antigravity) ─► Confirmación Humana ─► docs/REQUERIMIENTOS.md
 ```
 
-- **Entornos aislados (`git worktree`):** cada agente trabaja en su propio worktree y rama fija (`agente/opencode-spec`, `agente/claude-impl`, `agente/qa-pruebas`) para no pisar archivos ni cambiar de rama en el entorno principal.
+- **Política de rotación de modelos gratuitos:** tanto `opencode.json` como `.pi/sdd.json` definen **1 modelo gratuito principal + mínimo 2 respaldos ordenados** para evitar bloqueos por rate-limit o cuota.
+- **Entornos aislados (`git worktree`):** cada agente trabaja en su propio worktree y rama fija (`agente/opencode-spec`, `agente/qa-pruebas`, `agente/claude-impl`, `agente/claude-bugs`) para no pisar archivos ni cambiar de rama en el entorno principal.
 - **Checkpoint Humano obligatorio** antes de escribir pruebas/código cuando exista ambigüedad funcional o una decisión difícil de revertir (esquemas, borrados, APIs públicas, despliegue).
 
 ## 2. Privacidad y cortafuegos (§ Privacidad)
 
-Nunca subas a Git, ni envíes a modelos externos gratuitos (OpenCode), ni incluyas en `specs/`, pruebas o documentación:
+Nunca subas a Git, ni envíes a modelos externos gratuitos (OpenCode / PI Agent), ni incluyas en `specs/`, pruebas o documentación:
 - `.env`, `.env.*` (salvo `.env.example`), claves (`*.pem`, `*.key`), credenciales o tokens.
 - Bases de datos reales (`*.db`, `*.sqlite`, `*.sqlite3`), respaldos y datos reales de clientes/negocio (`<RUTAS-PRIVADAS>`).
 - Rutas personales del equipo ni IPs internas reales (usa marcadores como `<CARPETA-DEL-PROYECTO>`).
 
 ## 3. Pruebas primero (TDD independiente)
 
-1. **TDD Rojo (Antigravity CLI):** escribe la prueba previa en `<CARPETA-PRUEBAS>/` a partir de `specs/<id>-<slug>/requirements.md` y verifica que **falla por el motivo esperado**.
-2. **TDD Verde + Refactor (Claude Code Pro):** implementa el cambio mínimo en código de producción sin editar `<CARPETA-PRUEBAS>/`. Si una prueba está mal hecha, **se detiene y lo reporta**; la corrige Antigravity.
-3. **Verificación independiente (Antigravity CLI):** revisa el diff y ejecuta `<COMANDO-PRUEBAS>` completo.
+1. **TDD Rojo (Antigravity CLI):** escribe o endurece la prueba previa en `<CARPETA-PRUEBAS>/` a partir de `specs/<id>-<slug>/requirements.md` (si OpenCode generó un borrador no crítico, Antigravity siempre lo audita primero) y verifica que **falla por el motivo esperado**.
+2. **TDD Verde + Refactor (Claude Code Pro):** implementa el cambio mínimo en código de producción (`ub-mode`, **sin subagentes**) sin editar `<CARPETA-PRUEBAS>/`. Si una prueba está mal hecha, **se detiene y lo reporta**; la corrige Antigravity.
+3. **Verificación independiente (Antigravity CLI):** revisa el diff y ejecuta `python scripts/ciclo-local.py verificar --con-verificacion` (o `<COMANDO-PRUEBAS>` completo).
 4. **Commits ordenados:** primero el commit de la prueba previa, luego el commit de implementación y, solo tras confirmación humana, el registro en `docs/REQUERIMIENTOS.md`.
 
 ## 4. Comandos del proyecto
 
+- Sincronización local (0 tokens): `python scripts/ciclo-local.py sync`
+- Verificación compacta (0 tokens): `python scripts/ciclo-local.py verificar --con-verificacion`
 - Suite completa: `<COMANDO-PRUEBAS>`
 - Prueba puntual: `<COMANDO-PRUEBA-PUNTUAL>`
-- Revisión previa a commit (opcional): `<COMANDO-ANTES-COMMIT>`
+- Revisión previa a commit: `<COMANDO-VERIFICACION>`
 
-## 5. Reglas de Git y entrega
+## 5. Reglas de Git, Diagrama Vivo y protocolo de cierre
 
 - Ningún agente ejecuta `git commit`, `git push`, creación/fusión de PR ni despliegue sin **autorización explícita** de la dueña del proyecto.
 - `docs/REQUERIMIENTOS.md` lo actualiza **únicamente Antigravity** después de que la dueña confirme el cambio en local (salvo pasar un requerimiento existente a «En cambio» al iniciar su modificación).
 - **Regla de Diagrama Vivo:** cada vez que se modifique un rol de agente, se agregue un MCP/herramienta o cambie el flujo SDD/TDD en `AGENTS.md` o `agents/`, el orquestador (**Antigravity CLI**) debe actualizar automáticamente el diagrama Mermaid en `README.md` antes de crear el Pull Request.
+- **Protocolo de cierre obligatorio:** al finalizar y aprobar una pieza o bloque:
+  1. Guardar las decisiones sanitizadas (sin datos de `<RUTAS-PRIVADAS>` ni secretos) en `engram` (`<SLUG-PROYECTO>`).
+  2. Recomendar ejecutar `/clear` para liberar ventana de contexto y ahorrar cuota.
+  3. Entregar el siguiente prompt exacto listo para copiar y pegar.
 - Un cambio = un propósito. Mantén diffs pequeños y limpios.

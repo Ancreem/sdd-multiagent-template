@@ -4,15 +4,81 @@
   "strictTdd": true,
   "skillRegistry": ".atl/skill-registry.md",
   "openspecConfig": "openspec/config.yaml",
+  "localScripts": {
+    "sync": "python scripts/ciclo-local.py sync",
+    "verify": "python scripts/ciclo-local.py verificar",
+    "verifyWithCheck": "python scripts/ciclo-local.py verificar --con-verificacion",
+    "testCommand": "<COMANDO-PRUEBAS>",
+    "verifyCommand": "<COMANDO-VERIFICACION>"
+  },
+  "modelRotation": {
+    "piDispatcher": {
+      "primary": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+      "fallbacks": [
+        "openrouter/nvidia/nemotron-3.5-lightning:free",
+        "openrouter/openrouter/free"
+      ],
+      "onRateLimit": "rotate-next"
+    },
+    "opencodeFree": {
+      "primary": "opencode/deepseek-v4.1-flash-free",
+      "fallbacks": [
+        "opencode/nemotron-3.5-super-vl-free",
+        "opencode/mimo-v2.6-flash-free"
+      ],
+      "onRateLimit": "rotate-next"
+    }
+  },
+  "delegationHarness": {
+    "fastTrack": {
+      "enabled": true,
+      "description": "Cambios triviales de texto o CSS (<15 líneas) fuera de lógica crítica, backend y seguridad.",
+      "maxChangedLines": 15,
+      "allowedScopes": ["copy-text", "css-style", "non-critical-test-draft"],
+      "forbiddenScopes": [
+        "critical-business-logic",
+        "backend-api-db",
+        "auth-security",
+        "deploy-scripts",
+        "docs/REQUERIMIENTOS.md"
+      ],
+      "specFormat": "micro-spec",
+      "executor": "opencode",
+      "auditor": "antigravity-cli"
+    },
+    "fullSdd": {
+      "enabled": true,
+      "description": "Ruta completa SDD obligatoria para features, backend, frontend complejo, seguridad o cálculos críticos.",
+      "requiredFor": [
+        "new-features",
+        "backend-api-db",
+        "complex-frontend",
+        "auth-security",
+        "critical-calculations",
+        "schema-migrations"
+      ],
+      "specFiles": ["proposal.md", "requirements.md", "design.md", "tasks.md"]
+    }
+  },
   "default": {
-    "executor": "subagent",
+    "executor": "pi-dispatcher",
+    "contract": "agents/pi-dispatcher.md",
     "skillDigestion": true
   },
   "phases": {
+    "sdd-routine-fase0": {
+      "executor": "pi-dispatcher",
+      "tool": "pi",
+      "modelProfile": "modelRotation.piDispatcher",
+      "contract": "agents/pi-dispatcher.md",
+      "localCommand": "python scripts/ciclo-local.py sync",
+      "mcpTools": ["codebase-memory-mcp", "engram"],
+      "handoffTo": ["opencode", "antigravity-cli"]
+    },
     "sdd-explore": {
       "executor": "external-handoff",
       "tool": "opencode",
-      "profile": "free-models",
+      "profile": "modelRotation.opencodeFree",
       "contract": "agents/explorer-spec.md",
       "readOnlyCode": true,
       "mcpTools": ["codebase-memory-mcp", "engram"]
@@ -20,28 +86,28 @@
     "sdd-propose": {
       "executor": "external-handoff",
       "tool": "opencode",
-      "profile": "free-models",
+      "profile": "modelRotation.opencodeFree",
       "contract": "agents/explorer-spec.md",
       "writesOnly": "specs/<id>-<slug>/proposal.md"
     },
     "sdd-spec": {
       "executor": "external-handoff",
       "tool": "opencode",
-      "profile": "free-models",
+      "profile": "modelRotation.opencodeFree",
       "contract": "agents/explorer-spec.md",
       "writesOnly": "specs/<id>-<slug>/requirements.md"
     },
     "sdd-design": {
       "executor": "external-handoff",
       "tool": "opencode",
-      "profile": "free-models",
+      "profile": "modelRotation.opencodeFree",
       "contract": "agents/explorer-spec.md",
       "writesOnly": "specs/<id>-<slug>/design.md"
     },
     "sdd-tasks": {
       "executor": "external-handoff",
       "tool": "opencode",
-      "profile": "free-models",
+      "profile": "modelRotation.opencodeFree",
       "contract": "agents/explorer-spec.md",
       "writesOnly": "specs/<id>-<slug>/tasks.md",
       "humanCheckpointAfter": true
@@ -51,11 +117,13 @@
       "tool": "antigravity-cli",
       "contract": "agents/qa-git-leader.md",
       "writesOnly": "<CARPETA-PRUEBAS>/",
+      "optionalDraftBy": "opencode (non-critical only, audited by antigravity-cli)",
       "requireFailingTestBeforeApply": true
     },
     "sdd-apply": {
       "executor": "external-handoff",
       "tool": "claude-code-pro",
+      "note": "Invocar manualmente vía CLI oficial de Claude Code (ub-mode, SIN subagentes); NUNCA inyectar sesión Claude Pro como API no oficial.",
       "contract": "CLAUDE.md",
       "forbidEditing": ["<CARPETA-PRUEBAS>/**", "docs/REQUERIMIENTOS.md", ".claude/**"],
       "mcpTools": ["codebase-memory-mcp", "engram"]
@@ -64,6 +132,11 @@
       "executor": "external-handoff",
       "tool": "antigravity-cli",
       "contract": "agents/qa-git-leader.md",
+      "commands": [
+        "python scripts/ciclo-local.py verificar --con-verificacion",
+        "<COMANDO-PRUEBAS>",
+        "<COMANDO-VERIFICACION>"
+      ],
       "gitAndPrOwner": "antigravity-cli",
       "requireHumanApprovalForGit": true
     }

@@ -1,5 +1,21 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "small_model": "opencode/mimo-v2.6-flash-free",
+  "agent": {
+    "explorer-spec": {
+      "description": "Explorador de solo lectura, redactor de specs/, borradores de pruebas no críticas y ruta rápida (<15 líneas texto/CSS).",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+    "explorer-spec-fallback-1": {
+      "description": "Respaldo 1 ante rate-limit o cuota agotada del modelo principal.",
+      "model": "opencode/nemotron-3.5-super-vl-free"
+    },
+    "explorer-spec-fallback-2": {
+      "description": "Respaldo 2 ante rate-limit o cuota agotada del respaldo 1.",
+      "model": "opencode/mimo-v2.6-flash-free"
+    }
+  },
   "mcp": {
     "engram": {
       "type": "local",

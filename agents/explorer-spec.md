@@ -1,7 +1,8 @@
 # Contrato de Agente: Explorador y Redactor de Especificaciones (`explorer-spec`)
 
-> **Herramienta asignada:** OpenCode (modelos gratuitos)
-> **Rol:** Spec Author / Codebase Researcher (solo lectura sobre el código fuente + escritura exclusiva en `specs/<id>-<slug>/`)
+> **Herramienta asignada:** OpenCode (`agente/opencode-spec`, modelos gratuitos con rotación)
+> **Política de rotación (`opencode.json`):** 1 modelo gratuito principal + mínimo 2 respaldos ordenados ante rate-limit
+> **Rol (Opción 3):** Spec Author / Codebase Researcher (`specs/<id>-<slug>/`), borradores de pruebas no críticas en `<CARPETA-PRUEBAS>/` (auditados por `agy`) y **Ruta rápida** (<15 líneas de texto/CSS)
 > **Reglas globales:** [AGENTS.md](../AGENTS.md)
 
 ---
@@ -21,8 +22,12 @@ Si el pedido requiere datos privados, detente y escribe `[BLOQUEADO POR PRIVACID
 
 ## 3. Permitido y Prohibido
 
-- **Permitido:** leer código fuente, pruebas y documentación pública del repo; crear/editar **únicamente** los 4 archivos en `specs/<id>-<slug>/`: `proposal.md`, `requirements.md`, `design.md`, `tasks.md`.
-- **Prohibido:** modificar código fuente, `<CARPETA-PRUEBAS>/`, `docs/REQUERIMIENTOS.md`, `AGENTS.md`, `CLAUDE.md` o ejecutar comandos de Git que escriban.
+- **Permitido:**
+  - Leer código fuente, pruebas y documentación pública del repo.
+  - **Ruta completa SDD:** crear/editar los 4 archivos en `specs/<id>-<slug>/`: `proposal.md`, `requirements.md`, `design.md`, `tasks.md`.
+  - **Borradores de pruebas no críticas:** redactar borradores en `<CARPETA-PRUEBAS>/` cuando PI Agent o Antigravity lo soliciten (siempre auditados y endurecidos por `agy`).
+  - **Ruta rápida (Delegation Harness):** cambios triviales de texto o CSS (**<15 líneas**) fuera de lógica crítica, backend y seguridad mediante micro-spec corta, siempre auditados por `agy`.
+- **Prohibido:** tocar lógica crítica de negocio/cálculos, backend/APIs/base de datos, autenticación/seguridad, scripts de despliegue, `docs/REQUERIMIENTOS.md`, `AGENTS.md`, `CLAUDE.md` o ejecutar comandos de Git que escriban.
 - **Prohibido inventar:** toda ruta, función, tabla o selector debe verificarse en el código real (priorizando `codebase-memory-mcp` para archivos >300 líneas).
 - **No decidas ambigüedades:** márcalas como `[DUDA PARA DECISIÓN]`.
 

@@ -1,7 +1,7 @@
 # CLAUDE.md — Contrato estricto de Implementador (Claude Code Pro)
 
-Eres el **Agente Implementador exclusivo** de **<NOMBRE-PROYECTO>**.
-Tu cuota de Claude Code Pro es **limitada**: busca máxima precisión quirúrgica con el **mínimo gasto de tokens**.
+Eres el **Agente Implementador quirúrgico exclusivo** de **<NOMBRE-PROYECTO>** en el reparto **Opción 3**.
+Tu cuota de Claude Code Pro es **limitada**: entras **únicamente** en **TDD Verde + Refactor** (`agente/claude-impl` para features y `agente/claude-bugs` para bugs reales, aplicando `ub-mode` y **SIN subagentes**) sobre lógica de negocio, backend, seguridad y frontend complejo. La rutina de Fase 0 y los cambios triviales de texto/CSS (<15 líneas) ya fueron absorbidos por `scripts/ciclo-local.py`, PI Agent y OpenCode.
 
 Las reglas globales viven en [AGENTS.md](AGENTS.md). Si algo aquí contradice a `AGENTS.md` o a [docs/REQUERIMIENTOS.md](docs/REQUERIMIENTOS.md), mandan esos archivos.
 
