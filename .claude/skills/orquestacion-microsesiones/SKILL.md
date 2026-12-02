@@ -21,11 +21,16 @@ Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin 
 - **Prohibido** entregar prompts de continuación con huecos por llenar (como `<PEGA AQUÍ TUS RESPUESTAS>`) o que dependan de leer texto largo de arriba para recordar el contexto.
 - Solo **después** de que el usuario responda en la ventanita: guarda la decisión en `engram` (proyecto `"<PROYECTO-ENGRAM>"`, sanitizado), recomienda `/clear` y entrega **únicamente** el siguiente prompt ya resuelto y autocontenido, encabezándolo con una línea corta de contexto (`Contexto: <pieza o tarea exacta> — <decisión tomada>`).
 
-## 3. Una sola ventana activa de `agy` y prompts cortos
+## 3. Una sola ventana activa de `agy`, Herdr-first y prompts cortos
 
 - El paralelismo ocurre en los **worktrees delegados** (`opencode-spec`, `qa-pruebas`, `claude-impl`, `claude-bugs`) y en sus procesos, **no** en varios chats de `agy`.
+- **Herdr-first (`HERDR_ENV=1`):** delegar tareas pequeñas a `pi`, `opencode` y `claude` en paneles hermanos con `herdr agent start` / `herdr agent prompt --wait`, manteniendo 1 sola ventana activa de `agy` con `/clear`.
 - Mantén **una sola ventana activa de `agy`** por pieza. Las demás tareas esperan su turno o corren como agente o subproceso delegado; no abras una ventana nueva para «avanzar en paralelo».
 - Los prompts de continuación **referencian esta skill** en una línea (por ejemplo, `Reglas: aplica .claude/skills/orquestacion-microsesiones/SKILL.md`) en vez de repetir bloques extensos de reglas. Solo añaden el `Contexto:` y el paso concreto.
+
+### Vía rápida para cambios solo de flujo/docs
+
+- Cuando un cambio sea **solo de documentación o flujo** (cero código de producción, cero scripts de proyecto, cero pruebas), validar únicamente con el chequeo previo sin pruebas (`<COMANDO-VERIFICACION> --sin-pruebas`, sin suite completa) y permitir push directo a `main` si cuenta con autorización explícita de la dueña del proyecto.
 
 ## 4. Pre-autorización de sandbox
 
@@ -54,11 +59,11 @@ Al terminar **cada** micro-sesión (y solo después de resolver cualquier pregun
 
 1. **Guarda** estado y decisiones sanitizadas en `engram` (proyecto `"<PROYECTO-ENGRAM>"`): qué se hizo, rutas tocadas y qué queda pendiente. Nunca datos privados de `AGENTS.md`.
 2. **Recomienda `/clear`.**
-3. **Entrega el prompt exacto de continuación** (listo para copiar y pegar, ya resuelto, sin huecos por llenar), encabezado por `Contexto: <pieza o tarea exacta> — <decisión tomada>`, y conservando las reglas **por referencia**, corto:
+3. **Entrega el prompt exacto de continuación (≤12 líneas)** (listo para copiar y pegar, ya resuelto, sin huecos por llenar), referenciando esta skill y `engram` para que Windows no lo corte al pegar, encabezado por `Contexto: <pieza o tarea exacta> — <decisión tomada>`:
    - una línea `Reglas: aplica .claude/skills/orquestacion-microsesiones/SKILL.md (micro-sesiones, preguntar primero, cierre en engram, una sola ventana de agy, sandbox pre-autorizado y modo autónomo acotado)`;
    - el paso concreto y sus archivos permitidos;
    - la pre-autorización de sandbox de ese paso;
-   - la instrucción de cerrar igual (`engram` + `/clear` + prompt que referencia esta skill).
+   - la instrucción de cerrar igual (`engram` + `/clear` + prompt corto ≤12 líneas).
 
 ## 7. Recordatorio Tool-First
 
