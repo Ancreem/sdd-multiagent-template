@@ -53,6 +53,7 @@ Las skills son archivos Markdown (`SKILL.md`) que estandarizan procedimientos re
 |---|---|---|
 | **`registro-requerimientos`** | **Antigravity** | Solo después de que la dueña del proyecto pruebe en local y confirme que el requerimiento quedó bien. Actualiza `docs/REQUERIMIENTOS.md`. |
 | **`retomar-requerimiento`** | **Antigravity / OpenCode** | Al retomar o modificar un requerimiento previo (contrasta código real, `docs/REQUERIMIENTOS.md` y `engram`). |
+| **`orquestacion-microsesiones`** | **Antigravity / PI Agent** | Al iniciar o cerrar cualquier sesión de orquestación: micro-sesiones cerrables con `/clear`, cierre con `engram` + prompt auto-propagable y Modo Autónomo por ausencia con líneas rojas. |
 | **`guia-de-la-app`** | **OpenCode / Antigravity** | Al empezar sin contexto: mapa de capas, arquitectura y orden de lectura del repositorio. |
 | **`ub-mode`** | **Antigravity / Claude** | Disciplina TDD (*First Make it Work → Then Make it Right*) y pruebas basadas en comportamiento observable. |
 | **Guía de estilo UI** *(si hay frontend)* | **OpenCode / Claude / Antigravity** | Reglas visuales, accesibilidad, responsive y componentes obligatorios del proyecto. |

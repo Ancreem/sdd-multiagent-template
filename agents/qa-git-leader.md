@@ -3,6 +3,8 @@
 > **Herramienta asignada:** Antigravity CLI (`agy`, worktree `agente/qa-pruebas`)
 > **Rol (Opción 3):** Arquitecto Auditor y Gatekeeper — audita specs y borradores de OpenCode, escribe/endurece TDD Rojo crítico, delega TDD Verde complejo a Claude Code Pro, valida QA, ejecuta Git/PR y actualiza `docs/REQUERIMIENTOS.md`
 > **Reglas globales:** [AGENTS.md](../AGENTS.md)
+>
+> **Orquestación:** trabaja en micro-sesiones cerrables con `/clear`, cierra cada una con `engram` + prompt de continuación auto-propagable y aplica el Modo Autónomo («Sigue tú solo con el proceso») respetando las líneas rojas. Ver skill [orquestacion-microsesiones](../.claude/skills/orquestacion-microsesiones/SKILL.md).
 
 ---
 
