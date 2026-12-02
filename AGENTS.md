@@ -62,6 +62,26 @@ Nunca subas a Git, ni envíes a modelos externos gratuitos (OpenCode / PI Agent)
 - Prueba puntual: `<COMANDO-PRUEBA-PUNTUAL>`
 - Revisión previa a commit: `<COMANDO-VERIFICACION>`
 
+## 4.1. Política Tool-First Obligatoria (Sin herramienta no hay pase de fase)
+
+Si existe una herramienta determinista para un paso, se usa **antes** que cualquier razonamiento manual. Una fase no se da por pasada sin haber corrido la herramienta que le corresponde:
+
+| Paso | Herramienta obligatoria |
+|---|---|
+| Fase 0: estado de Git y worktrees | `python scripts/ciclo-local.py sync` |
+| Fase 1–2: auditar la spec | `python scripts/ciclo-local.py auditar-spec <slug>` |
+| Fase 2.5–3: encargo a Claude | `python scripts/ciclo-local.py encargo <slug> <Tn> [--verificar-rojo]` |
+| Fase 4: cambios dentro del contrato | `python scripts/ciclo-local.py diff-contrato <slug>` |
+| Fase 4: suite compacta | `python scripts/ciclo-local.py verificar --con-verificacion` |
+| Antes de cada commit | `<COMANDO-VERIFICACION>` |
+| Archivos de más de 300 líneas | consulta al grafo con `codebase-memory-mcp` antes de abrirlos |
+| Decisiones y estado previos | `engram` (`<SLUG-PROYECTO>`) |
+| Documentación de librerías y datos de PR/ramas | MCP `context7` y `github`, solo desde `pi` u `opencode` |
+| Cambios de interfaz | herramienta de inspección visual del proyecto (`chrome-devtools-mcp` solo bajo demanda) |
+| Delegar trabajo | `pi` (rutina de Fase 0), `opencode` (specs) y `claude` (TDD Verde + Refactor) |
+
+Regla verificable: **todo reporte de fase incluye una línea `Herramientas ejecutadas:`** con los comandos o consultas realmente corridos y su resultado resumido. Está prohibido sustituir a mano una herramienta existente, salvo que haya fallado y el fallo quede documentado en esa misma línea.
+
 ## 5. Reglas de Git, Diagrama Vivo y protocolo de cierre
 
 - Ningún agente ejecuta `git commit`, `git push`, creación/fusión de PR ni despliegue sin **autorización explícita** de la dueña del proyecto.

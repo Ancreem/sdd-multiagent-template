@@ -24,7 +24,7 @@ flowchart TD
     User(["👤 Humano / Arquitecto"]):::human
 
     subgraph Rutina ["Rutina de Bajo Costo (0 tokens + PI Agent)"]
-        Ciclo["⚙️ Scripts locales 0 tokens<br/>(scripts/ciclo-local.py:<br/>sync, verificar, auditar-spec, encargo, diff-contrato)"]:::zeroToken
+        Ciclo["⚙️ Scripts locales 0 tokens<br/>(scripts/ciclo-local.py:<br/>sync, verificar, auditar-spec, encargo, diff-contrato) · Tool-First"]:::zeroToken
         Pi["🧭 Orquestador de Rutina<br/>(PI Agent + gentle-engram<br/>rotación gratuita)"]:::freeAgent
     end
 

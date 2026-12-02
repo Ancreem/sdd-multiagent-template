@@ -45,6 +45,14 @@
    - **Regla de Diagrama Vivo:** cada vez que se modifique un rol de agente, se agregue un MCP/herramienta o cambie el flujo SDD/TDD en `AGENTS.md` o `agents/`, actualizar automáticamente el diagrama Mermaid en `README.md` antes de crear el Pull Request.
    - **Protocolo de cierre obligatorio:** tras aprobación/merge, re-indexar `codebase-memory-mcp`, guardar la decisión sanitizada en `engram` (`<SLUG-PROYECTO>`), recomendar `/clear` y entregar el siguiente prompt listo para copiar y pegar.
 
+### Política Tool-First Obligatoria (Sin herramienta no hay pase de fase)
+Ninguna fase se da por pasada sin la herramienta que le corresponde (detalle en `AGENTS.md` §4.1):
+- Fase 0: `ciclo-local.py sync`. Fase 1–2: `ciclo-local.py auditar-spec <slug>`. Fase 2.5–3: `ciclo-local.py encargo <slug> <Tn> [--verificar-rojo]`. Fase 4: `ciclo-local.py diff-contrato <slug>` y `ciclo-local.py verificar --con-verificacion`.
+- Antes de cada commit: `<COMANDO-VERIFICACION>`.
+- Archivos de más de 300 líneas: `codebase-memory-mcp`; decisiones previas: `engram`; documentación y PR/ramas: MCP `context7`/`github` (solo en `pi`/`opencode`).
+- Interfaz: herramienta de inspección visual del proyecto (`chrome-devtools-mcp` solo bajo demanda). Delegación: `pi`, `opencode` y `claude`.
+- Cada reporte de fase incluye `Herramientas ejecutadas:`. Prohibido sustituir manualmente una herramienta existente salvo fallo documentado en esa línea.
+
 ## 3. Prohibiciones absolutas
 - Nunca usar `--force`, `--no-verify`, `reset --hard` ni saltar pruebas.
 - Nunca hacer `commit`, `push`, merge, PR ni despliegue sin autorización explícita.
