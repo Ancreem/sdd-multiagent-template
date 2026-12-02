@@ -2,7 +2,7 @@
 
 Plantilla reutilizable para trabajar con **Spec-Driven Development (SDD)**, **Delegation Harness** (Ruta rápida vs. Ruta completa), **TDD independiente** y **entornos aislados (`git worktree`)** coordinando:
 
-- **Scripts locales (`scripts/ciclo-local.py`, 0 tokens)**: sincronización de worktrees en solo lectura (`sync`), verificación compacta (`verificar`) y contratos de spec (`auditar-spec`, `encargo`, `diff-contrato`).
+- **Scripts locales (`scripts/ciclo-local.py`, 0 tokens)**: sincronización de worktrees en solo lectura (`sync`), verificación compacta (`verificar`, con `--impactadas`), contratos de spec (`auditar-spec`, `encargo`, `diff-contrato`), bandeja (`inbox`) y cierre (`cierre`).
 - **PI Agent (`pi`) + Gentle AI (`agents/pi-dispatcher.md`)**: Orquestador de rutina (Fase 0, `engram`, `codebase-memory-mcp`, `.atl/skill-registry.md`, despacho a OpenCode y resumen compacto hacia `agy`) con rotación de modelos gratuitos (1 principal + ≥2 respaldos).
 - **OpenCode (`opencode-spec`, modelos gratuitos con rotación)**: Fase 1–2 (`specs/`), borradores de pruebas no críticas (auditados por `agy`) y **Ruta rápida** (<15 líneas de texto/CSS fuera de lógica crítica, backend y seguridad).
 - **Antigravity CLI (`agy`, `qa-pruebas`)**: **Arquitecto Auditor y Gatekeeper** — audita specs y borradores de OpenCode, escribe/endurece TDD Rojo crítico, delega TDD Verde complejo a Claude, valida QA, ejecuta Git/PR y actualiza `docs/REQUERIMIENTOS.md`.
@@ -24,7 +24,7 @@ flowchart TD
     User(["👤 Humano / Arquitecto"]):::human
 
     subgraph Rutina ["Rutina de Bajo Costo (0 tokens + PI Agent)"]
-        Ciclo["⚙️ Scripts locales 0 tokens<br/>(scripts/ciclo-local.py:<br/>sync, verificar, auditar-spec, encargo, diff-contrato) · Tool-First"]:::zeroToken
+        Ciclo["⚙️ Scripts locales 0 tokens<br/>(scripts/ciclo-local.py:<br/>sync, verificar, auditar-spec, encargo, diff-contrato, inbox, cierre) · Tool-First"]:::zeroToken
         Pi["🧭 Orquestador de Rutina<br/>(PI Agent + gentle-engram<br/>rotación gratuita)"]:::freeAgent
     end
 
@@ -124,7 +124,7 @@ Este repositorio es vivo: cada vez que en un proyecto real se refine una regla, 
 - `agents/pi-dispatcher.md` — Contrato de PI Agent (orquestador de rutina, Fase 0, `engram`, despacho a OpenCode y `scripts/ciclo-local.py`).
 - `agents/qa-git-leader.md` — Contrato de Antigravity (Arquitecto Auditor, Gatekeeper, TDD Rojo crítico, QA, Git/PR y registro de requerimientos).
 - `agents/explorer-spec.md` — Contrato de OpenCode (exploración, `specs/`, borradores no críticos y Ruta rápida <15 líneas texto/CSS).
-- `scripts/ciclo-local.py` — Script determinista de 0 tokens (`sync`, `verificar`, `auditar-spec`, `encargo`, `diff-contrato`).
+- `scripts/ciclo-local.py` — Script determinista de 0 tokens (`sync`, `verificar`, `auditar-spec`, `encargo`, `diff-contrato`, `inbox`, `cierre`).
 - `scripts/crear-worktrees.ps1` — Script para crear los 4 `git worktree` aislados (`opencode-spec`, `qa-pruebas`, `claude-impl`, `claude-bugs`).
 - `specs/README.md` — Convención de `proposal.md`, `requirements.md`, `design.md` y `tasks.md`.
 - `docs/REQUERIMIENTOS.md` — Plantilla de registro oficial de requerimientos confirmados.

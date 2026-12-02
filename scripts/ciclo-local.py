@@ -3,18 +3,19 @@
 Script determinista local de 0 tokens para tareas mecánicas del flujo SDD (Opción 3).
 
 Subcomandos:
-  python scripts/ciclo-local.py sync [--rama-inbox <rama>]
+  python scripts/ciclo-local.py sync [--rama-inbox <rama>] [--sin-fetch]
       - Resumen corto de `git status` del worktree actual.
-      - Opcionalmente ejecuta `git fetch origin <rama-inbox>` si se indica `--rama-inbox`.
+      - Opcionalmente ejecuta `git fetch origin <rama-inbox>` si se indica `--rama-inbox` (omitible con `--sin-fetch`).
       - Reporta el estado de los worktrees (`opencode-spec`, `qa-pruebas`, `claude-impl`,
         `claude-bugs`) en modo estrictamente de solo lectura (`GIT_OPTIONAL_LOCKS=0`).
       - Indica si conviene re-indexar `codebase-memory-mcp`.
 
-  python scripts/ciclo-local.py verificar [--comando-pruebas "<cmd>"] [--comando-verificacion "<cmd>"] [--con-verificacion]
+  python scripts/ciclo-local.py verificar [--comando-pruebas "<cmd>"] [--comando-verificacion "<cmd>"] [--con-verificacion] [--impactadas]
       - Ejecuta `<COMANDO-PRUEBAS>` (desde flag o `.pi/sdd.json`) filtrando el ruido.
+      - Con `--impactadas`, mapea los cambios de `git status` usando `localScripts.impactMap` en `.pi/sdd.json`.
       - Con `--con-verificacion`, ejecuta además `<COMANDO-VERIFICACION>` (revisión de privacidad/secretos).
       - Si todo pasa: imprime máximo 5 líneas de resumen.
-      - Si algo falla: imprime únicamente el bloque/error exacto del fallo.
+      - Si algo falla: imprime únicamente los bloques/errores exactos del fallo.
 
   python scripts/ciclo-local.py auditar-spec <slug>
       - Audita specs/<slug>/ (existencia, truncado, referencias archivo:línea y patrones privados).
@@ -25,6 +26,12 @@ Subcomandos:
 
   python scripts/ciclo-local.py diff-contrato <slug>
       - Compara los cambios del árbol con el mapa de archivos de design.md (solo lectura).
+
+  python scripts/ciclo-local.py inbox [--rama-inbox <rama>]
+      - Resume requerimientos y bugs pendientes en `origin/<rama-inbox>` leyendo la referencia local (sin fetch).
+
+  python scripts/ciclo-local.py cierre <slug>
+      - Resume tareas hechas/pendientes, dudas y privacidad de `specs/<slug>/` (sin git ni red).
 
 Garantías:
   - Solo usa la biblioteca estándar de Python (0 dependencias externas).
@@ -136,7 +143,7 @@ def _necesita_reindexar():
     return len(set(codigo_tocado))
 
 
-def cmd_sync(rama_inbox=None):
+def cmd_sync(rama_inbox=None, sin_fetch=False):
     """Ejecuta sincronización en solo lectura y fetch opcional de rama inbox."""
     rama, st, mod, unt, err = _resumen_status(RAIZ)
     if err:
@@ -146,15 +153,19 @@ def cmd_sync(rama_inbox=None):
     estado_txt = "limpio" if (st == 0 and mod == 0 and unt == 0) else f"staged={st}, mod={mod}, sin_seg={unt}"
     print(f"Actual: {rama} ({estado_txt})")
 
-    if rama_inbox:
-        cod_f, _, err_f = _git(RAIZ, "fetch", "origin", rama_inbox, solo_lectura=False)
+    cfg = _cargar_config_local()
+    objetivo_inbox = rama_inbox or cfg.get("inboxBranch")
+    if sin_fetch:
+        print(f"Fetch {objetivo_inbox or 'inbox'}: OMITIDO (--sin-fetch)")
+    elif objetivo_inbox:
+        cod_f, _, err_f = _git(RAIZ, "fetch", "origin", objetivo_inbox, solo_lectura=False)
         if cod_f == 0:
-            cod_c, conteo, _ = _git(RAIZ, "rev-list", "--count", f"HEAD..origin/{rama_inbox}")
+            cod_c, conteo, _ = _git(RAIZ, "rev-list", "--count", f"HEAD..origin/{objetivo_inbox}")
             pendientes = conteo if cod_c == 0 else "?"
-            print(f"Fetch {rama_inbox}: OK (commits adelante de HEAD: {pendientes})")
+            print(f"Fetch {objetivo_inbox}: OK (commits adelante de HEAD: {pendientes})")
         else:
             motivo = err_f.splitlines()[0] if err_f else "sin conexión o remoto no disponible"
-            print(f"Fetch {rama_inbox}: OMITIDO ({motivo})")
+            print(f"Fetch {objetivo_inbox}: OMITIDO ({motivo})")
 
     print("Worktrees (solo lectura):")
     encontrados = {}
@@ -204,7 +215,57 @@ def _ejecutar_shell(comando):
     return r.returncode, salida.strip()
 
 
-def cmd_verificar(cmd_pruebas=None, cmd_verificacion=None, con_verificacion=False):
+RE_FALLO = re.compile(r"^\s*(?:✘|FAIL(?:ED|URES)?\b|ERROR\b|AssertionError\b|Traceback\s*\(most recent call last\):)")
+PREFIJOS_SIN_SUITE_DEFECTO = ("docs/", "specs/", ".claude/", ".github/", ".pi/")
+ARCHIVOS_SIN_SUITE_DEFECTO = (".gitignore", ".cbmignore")
+
+
+def _linea_indica_fallo(linea):
+    """True si la línea empieza con un marcador real de fallo (un `Error:` informativo no cuenta)."""
+    return RE_FALLO.match(linea) is not None
+
+
+def _extraer_bloques_fallidos(salida_completa):
+    """Divide la salida por `=== Título ===` y retorna solo las secciones con fallo real."""
+    secciones = re.split(r"(?m)^(?==== .+ ===$)", salida_completa)
+    fallidas = []
+    for sec in secciones:
+        s = sec.strip()
+        if not s.startswith("=== "):
+            continue
+        if any(_linea_indica_fallo(l) for l in s.splitlines()):
+            fallidas.append(s)
+    return fallidas
+
+
+def _suites_de_ruta(ruta, cfg):
+    """Suites que cubre una ruta: tupla (vacía = ninguna) o None si no se sabe (conjunto completo)."""
+    mapa = cfg.get("impactMap") or {}
+    if ruta in mapa:
+        val = mapa[ruta]
+        return tuple(val) if isinstance(val, (list, tuple)) else (val,)
+    for prefijo, val in mapa.items():
+        if prefijo.endswith("/") and ruta.startswith(prefijo):
+            return tuple(val) if isinstance(val, (list, tuple)) else (val,)
+    sin_suite_pref = tuple(cfg.get("noImpactPrefixes", PREFIJOS_SIN_SUITE_DEFECTO))
+    sin_suite_arch = tuple(cfg.get("noImpactFiles", ARCHIVOS_SIN_SUITE_DEFECTO))
+    if ruta.startswith(sin_suite_pref) or ruta in sin_suite_arch or ruta.endswith(".md"):
+        return ()
+    return None
+
+
+def _suites_impactadas(rutas, cfg):
+    """Suites a correr para las rutas dadas: lista sin duplicados, [] si ninguna o None si todo el conjunto."""
+    suites = []
+    for ruta in rutas:
+        de_ruta = _suites_de_ruta(ruta.replace("\\", "/"), cfg)
+        if de_ruta is None:
+            return None
+        suites.extend(s for s in de_ruta if s not in suites)
+    return suites
+
+
+def cmd_verificar(cmd_pruebas=None, cmd_verificacion=None, con_verificacion=False, impactadas=False):
     """Ejecuta `<COMANDO-PRUEBAS>` (y opcionalmente `<COMANDO-VERIFICACION>`) con salida compacta."""
     cfg = _cargar_config_local()
     pruebas = cmd_pruebas or cfg.get("testCommand") or "<COMANDO-PRUEBAS>"
@@ -213,6 +274,21 @@ def cmd_verificar(cmd_pruebas=None, cmd_verificacion=None, con_verificacion=Fals
     if "<COMANDO-PRUEBAS>" in pruebas:
         print("✘ Configura `<COMANDO-PRUEBAS>` en `.pi/sdd.json` o pásalo con `--comando-pruebas`.")
         return 2
+
+    resumen_verde = None
+    if impactadas:
+        cambios = _cambios_git()
+        if cambios is None:
+            print("✘ No se pudo leer git status.")
+            return 1
+        suites = _suites_impactadas(cambios, cfg)
+        if suites == []:
+            print("✔ Verificación: sin suites impactadas.")
+            return 0
+        if suites:
+            pruebas = pruebas + " " + " ".join(shlex.quote(s) for s in suites)
+        resumen_verde = "impactadas: %s; %d archivo(s) cambiado(s)" % (
+            ", ".join(suites) if suites else "conjunto completo", len(cambios))
 
     cod_p, sal_p = _ejecutar_shell(pruebas)
     ok_p = cod_p == 0
@@ -227,15 +303,23 @@ def cmd_verificar(cmd_pruebas=None, cmd_verificacion=None, con_verificacion=Fals
         ok_v = cod_v == 0
 
     if ok_p and ok_v:
-        print(f"✔ Pruebas en verde ({pruebas}).")
+        if resumen_verde:
+            print(f"✔ Verificación en verde ({resumen_verde}).")
+        else:
+            print(f"✔ Pruebas en verde ({pruebas}).")
         if con_verificacion:
             print(f"✔ Verificación adicional en verde ({verif}).")
         return 0
 
     if not ok_p:
         print(f"✘ Fallo en pruebas (código {cod_p}):")
-        lineas = [l for l in sal_p.splitlines() if l.strip()]
-        print("\n".join(lineas[-30:]))
+        bloques = _extraer_bloques_fallidos(sal_p)
+        if bloques:
+            for b in bloques:
+                print(b)
+        else:
+            lineas = [l for l in sal_p.splitlines() if l.strip()]
+            print("\n".join(lineas[-30:]))
 
     if con_verificacion and not ok_v:
         print("✘ Hallazgos en verificación adicional:")
@@ -253,6 +337,7 @@ def main():
 
     p_sync = sub.add_parser("sync", help="Resumen de git status y estado de worktrees en solo lectura.")
     p_sync.add_argument("--rama-inbox", default=None, help="Rama remota opcional para ejecutar git fetch.")
+    p_sync.add_argument("--sin-fetch", action="store_true", help="Omite el fetch de la rama inbox (sin red).")
 
     p_ver = sub.add_parser("verificar", help="Ejecuta pruebas y verificación adicional con salida compacta.")
     p_ver.add_argument("--comando-pruebas", default=None, help="Comando de pruebas (sobreescribe .pi/sdd.json).")
@@ -261,6 +346,11 @@ def main():
         "--con-verificacion",
         action="store_true",
         help="Ejecuta también `<COMANDO-VERIFICACION>` además de `<COMANDO-PRUEBAS>`.",
+    )
+    p_ver.add_argument(
+        "--impactadas",
+        action="store_true",
+        help="Corre solo las suites mapeadas en `impactMap` para los cambios de `git status`.",
     )
 
     p_aud = sub.add_parser("auditar-spec", help="Audita specs/<slug>/: existencia, truncado, referencias y patrones privados.")
@@ -275,7 +365,17 @@ def main():
     p_dif = sub.add_parser("diff-contrato", help="Compara los cambios del árbol con el mapa de archivos de design.md.")
     p_dif.add_argument("slug")
 
+    p_inb = sub.add_parser("inbox", help="Resumen de requerimientos y bugs pendientes en origin/<rama-inbox> (sin fetch).")
+    p_inb.add_argument("--rama-inbox", default=None, help="Rama remota de inbox (por defecto `inboxBranch` o `inbox`).")
+
+    p_cie = sub.add_parser("cierre", help="Resumen de cierre de specs/<slug>/: tareas, dudas y privacidad (sin git).")
+    p_cie.add_argument("slug")
+
     args = parser.parse_args()
+    if args.comando == "cierre":
+        sys.exit(cmd_cierre(args.slug))
+    if args.comando == "inbox":
+        sys.exit(cmd_inbox(rama_inbox=args.rama_inbox))
     if args.comando == "auditar-spec":
         sys.exit(cmd_auditar_spec(args.slug))
     if args.comando == "encargo":
@@ -283,13 +383,14 @@ def main():
     if args.comando == "diff-contrato":
         sys.exit(cmd_diff_contrato(args.slug))
     if args.comando == "sync":
-        sys.exit(cmd_sync(rama_inbox=args.rama_inbox))
+        sys.exit(cmd_sync(rama_inbox=args.rama_inbox, sin_fetch=args.sin_fetch))
     if args.comando == "verificar":
         sys.exit(
             cmd_verificar(
                 cmd_pruebas=args.comando_pruebas,
                 cmd_verificacion=args.comando_verificacion,
                 con_verificacion=args.con_verificacion,
+                impactadas=args.impactadas,
             )
         )
 
@@ -628,6 +729,126 @@ def cmd_diff_contrato(slug):
     if problemas:
         return _imprimir_falla(slug, problemas, " pruebas_intactas=no" if pruebas_tocadas else "")
     print("OK %s archivos_cambiados=%d en_alcance=%d pruebas_intactas=si" % (slug, len(cambios), en_alcance))
+    return 0
+
+
+ESTADOS_REQ_TERMINADOS = ("cerrado", "implementado", "confirmado", "listo", "descartado", "movido a sdd")
+ESTADOS_BUG_TERMINADOS = ("cerrado", "descartado")
+RE_REQ_INBOX = re.compile(r"(?m)^##\s+(REQ-[A-Z0-9-]+)\s*[—-]\s*(.+)$")
+RE_ESTADO_INBOX = re.compile(r"(?m)^\s*-\s+\*\*Estado:\*\*\s*(.+)$")
+RE_FILA_BUG = re.compile(r"^\|\s*(BUG-\d+)\s*\|")
+
+
+def _tiene_spec(prefijo):
+    """True si existe specs/<prefijo>* (sin glob)."""
+    try:
+        return any(n.startswith(prefijo) for n in os.listdir(os.path.join(RAIZ, "specs")))
+    except OSError:
+        return False
+
+
+def _requerimientos_pendientes(texto):
+    coincidencias = list(RE_REQ_INBOX.finditer(texto))
+    pendientes = []
+    for i, m in enumerate(coincidencias):
+        fin = coincidencias[i + 1].start() if i + 1 < len(coincidencias) else len(texto)
+        e = RE_ESTADO_INBOX.search(texto[m.end():fin])
+        estado = e.group(1).replace("`", "").strip().lower() if e else ""
+        if not any(t in estado for t in ESTADOS_REQ_TERMINADOS) and not _tiene_spec(m.group(1).lower() + "-"):
+            pendientes.append(m.group(1))
+    return pendientes
+
+
+def _bugs_pendientes(texto):
+    pendientes = []
+    for linea in texto.splitlines():
+        m = RE_FILA_BUG.match(linea.strip())
+        if not m:
+            continue
+        celdas = [c.strip().replace("`", "") for c in linea.strip().strip("|").split("|")]
+        estado = celdas[-1].lower()
+        if not any(t in estado for t in ESTADOS_BUG_TERMINADOS) and not _tiene_spec(m.group(1).lower() + "-"):
+            pendientes.append(m.group(1))
+    return pendientes
+
+
+def _lista_corta(ids, maximo=3):
+    if not ids:
+        return "ninguno"
+    texto = ", ".join(ids[:maximo])
+    return texto + (" (+%d)" % (len(ids) - maximo) if len(ids) > maximo else "")
+
+
+def cmd_inbox(rama_inbox=None):
+    """Resume lo pendiente en origin/<rama_inbox> leyendo la referencia local (sin fetch)."""
+    cfg = _cargar_config_local()
+    rama = rama_inbox or cfg.get("inboxBranch") or "inbox"
+    archivo_req = cfg.get("inboxFile") or "specs/inbox.md"
+    archivo_bugs = cfg.get("bugsFile") or "docs/BUGS.md"
+    codigo, texto_req, _ = _git(RAIZ, "show", f"origin/{rama}:{archivo_req}")
+    if codigo != 0:
+        print(f"INBOX origin/{rama} no disponible; ejecuta sync.")
+        return 2
+    codigo_b, texto_bug, _ = _git(RAIZ, "show", f"origin/{rama}:{archivo_bugs}")
+    reqs = _requerimientos_pendientes(texto_req)
+    bugs = _bugs_pendientes(texto_bug) if codigo_b == 0 else []
+    lineas = [
+        f"INBOX {rama}: req_sin_spec={len(reqs)} bugs_sin_cierre={len(bugs)}",
+        "REQ pendientes: " + _lista_corta(reqs),
+        "BUG pendientes: " + _lista_corta(bugs),
+        f"Fuente: origin/{rama} ({archivo_req}, {archivo_bugs}); solo lectura.",
+    ]
+    for linea in lineas:
+        # Solo se imprimen ids (no títulos); la guardia de privacidad igual se aplica por línea.
+        print("(línea omitida por privacidad)" if _privados_en(linea) else linea)
+    return 0
+
+
+RE_CASILLA = re.compile(r"^\s*[-*]\s*\[( |x|X)\]")
+RE_CASILLA_TAREA = re.compile(r"^\s*[-*]\s*\[( |x|X)\]\s*\*{0,2}(T\d+)\b")
+
+
+def _resumen_tareas(texto):
+    """(hechas, pendientes): ids de tareas de tasks.md, deduplicados y en orden de aparición."""
+    lineas = texto.splitlines()
+    estado = {}
+    cabeceras = [(i, RE_ENCABEZADO_TAREA.match(l)) for i, l in enumerate(lineas)]
+    cabeceras = [(i, m) for i, m in cabeceras if m]
+    for n, (i, m) in enumerate(cabeceras):
+        fin = cabeceras[n + 1][0] if n + 1 < len(cabeceras) else len(lineas)
+        casillas = [RE_CASILLA.match(l) for l in lineas[i + 1:fin]]
+        casillas = [c.group(1) for c in casillas if c]
+        estado.setdefault(m.group(2), bool(casillas) and all(c != " " for c in casillas))
+    for linea in lineas:
+        m = RE_CASILLA_TAREA.match(linea)
+        if m:
+            estado.setdefault(m.group(2), m.group(1) != " ")
+    return ([t for t, h in estado.items() if h], [t for t, h in estado.items() if not h])
+
+
+def cmd_cierre(slug):
+    """Resumen de cierre de una spec: tareas hechas/pendientes, dudas y privacidad (sin git ni red)."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", slug):
+        print("FALLA cierre: slug inválido.")
+        return 2
+    datos = parsear_spec(slug)
+    hechas, pendientes = _resumen_tareas(datos["textos"]["tasks.md"])
+    problemas = list(datos["problemas"])
+    privados = 0
+    for nombre in ARCHIVOS_SPEC:
+        for motivo, fragmento in _privados_en(datos["textos"][nombre]):
+            privados += 1
+            problemas.append("%s: patrón privado (%s): %s" % (nombre, motivo, fragmento))
+    resumen = "cierre %s tareas=%d/%d pendientes=%d dudas=%d privacidad=%d" % (
+        slug, len(hechas), len(hechas) + len(pendientes), len(pendientes), datos["dudas"], privados)
+    if problemas:
+        print("FALLA " + resumen)
+        for p in problemas:
+            print("  - " + p)
+        return 1
+    print("OK " + resumen)
+    if pendientes:
+        print("Pendientes: " + ", ".join(pendientes))
     return 0
 
 

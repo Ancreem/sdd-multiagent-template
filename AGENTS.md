@@ -56,8 +56,10 @@ Nunca subas a Git, ni envíes a modelos externos gratuitos (OpenCode / PI Agent)
 
 ## 4. Comandos del proyecto
 
-- Sincronización local (0 tokens): `python scripts/ciclo-local.py sync`
-- Verificación compacta (0 tokens): `python scripts/ciclo-local.py verificar --con-verificacion`
+- Sincronización local (0 tokens): `python scripts/ciclo-local.py sync [--sin-fetch]`
+- Resumen de bandeja (0 tokens, sin red): `python scripts/ciclo-local.py inbox`
+- Verificación compacta (0 tokens): `python scripts/ciclo-local.py verificar [--impactadas] [--con-verificacion]`
+- Resumen de cierre de spec (0 tokens): `python scripts/ciclo-local.py cierre <slug>`
 - Suite completa: `<COMANDO-PRUEBAS>`
 - Prueba puntual: `<COMANDO-PRUEBA-PUNTUAL>`
 - Revisión previa a commit: `<COMANDO-VERIFICACION>`
@@ -68,12 +70,14 @@ Si existe una herramienta determinista para un paso, se usa **antes** que cualqu
 
 | Paso | Herramienta obligatoria |
 |---|---|
-| Fase 0: estado de Git y worktrees | `python scripts/ciclo-local.py sync` |
+| Fase 0: estado de Git y worktrees | `python scripts/ciclo-local.py sync [--sin-fetch]` |
+| Fase 0: bandeja de entrada (sin red) | `python scripts/ciclo-local.py inbox` |
 | Fase 1–2: auditar la spec | `python scripts/ciclo-local.py auditar-spec <slug>` |
 | Fase 2.5–3: encargo a Claude | `python scripts/ciclo-local.py encargo <slug> <Tn> [--verificar-rojo]` |
 | Fase 4: cambios dentro del contrato | `python scripts/ciclo-local.py diff-contrato <slug>` |
-| Fase 4: suite compacta | `python scripts/ciclo-local.py verificar --con-verificacion` |
-| Antes de cada commit | `<COMANDO-VERIFICACION>` |
+| Fase 4: suite compacta | `python scripts/ciclo-local.py verificar [--impactadas] [--con-verificacion]` |
+| Fase 4: resumen de cierre | `python scripts/ciclo-local.py cierre <slug>` |
+| Antes de cada commit | `<COMANDO-VERIFICACION>` (idealmente con `--solo-staged` si hay cambios ajenos sin preparar) |
 | Archivos de más de 300 líneas | consulta al grafo con `codebase-memory-mcp` antes de abrirlos |
 | Decisiones y estado previos | `engram` (`<SLUG-PROYECTO>`) |
 | Documentación de librerías y datos de PR/ramas | MCP `context7` y `github`, solo desde `pi` u `opencode` |
