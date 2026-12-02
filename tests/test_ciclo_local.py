@@ -118,6 +118,98 @@ class TestCicloLocalPlantilla(BasePlantillaTest):
         self.assertEqual(r_fail.returncode, 1)
         self.assertIn("pruebas_intactas=no", r_fail.stdout)
 
+    def test_sync_sin_fetch_omite_red(self):
+        r = self._correr("sync", "--rama-inbox", "inbox", "--sin-fetch")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("OMITIDO (--sin-fetch)", r.stdout)
+
+    def test_verificar_impactadas_y_deteccion_estricta_de_fallos(self):
+        os.makedirs(os.path.join(self.tmp, ".pi"), exist_ok=True)
+        cfg = {
+            "localScripts": {
+                "testCommand": f"{sys.executable} -c \"import sys; print(sys.argv[1:])\"",
+                "impactMap": {"src/app.py": ["unit"]},
+            }
+        }
+        with open(os.path.join(self.tmp, ".pi", "sdd.json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(cfg, f)
+
+        # Solo docs/ -> sin suites impactadas
+        os.makedirs(os.path.join(self.tmp, "docs"), exist_ok=True)
+        with open(os.path.join(self.tmp, "docs", "nota.md"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("# Nota\n")
+        r_sin = self._correr("verificar", "--impactadas")
+        self.assertEqual(r_sin.returncode, 0, r_sin.stdout + r_sin.stderr)
+        self.assertIn("sin suites impactadas", r_sin.stdout)
+
+        # Cambio en src/app.py -> corre suite mapeada 'unit'
+        with open(os.path.join(self.tmp, "src", "app.py"), "a", encoding="utf-8", newline="\n") as f:
+            f.write("# cambio\n")
+        r_imp = self._correr("verificar", "--impactadas")
+        self.assertEqual(r_imp.returncode, 0, r_imp.stdout + r_imp.stderr)
+        self.assertIn("impactadas: unit", r_imp.stdout)
+
+        # Detección estricta de fallos: 'Error:' informativo no cuenta como fallo de bloque
+        cmd_fallo = (
+            f"{sys.executable} -c \"import sys; "
+            "print('=== Suite OK ===\\nError: aviso informativo\\n=== Suite Rota ===\\nFAIL test_x'); "
+            "sys.exit(1)\""
+        )
+        r_err = self._correr("verificar", "--comando-pruebas", cmd_fallo)
+        self.assertEqual(r_err.returncode, 1)
+        self.assertNotIn("=== Suite OK ===", r_err.stdout)
+        self.assertIn("=== Suite Rota ===", r_err.stdout)
+
+    def test_inbox_sin_remoto_y_con_referencia_local(self):
+        r_miss = self._correr("inbox", "--rama-inbox", "inbox")
+        self.assertEqual(r_miss.returncode, 2)
+        self.assertIn("no disponible", r_miss.stdout)
+
+        # Crear rama remota simulada origin/inbox en el repo temporal
+        remoto = tempfile.mkdtemp(prefix="sdd_remote_")
+        try:
+            subprocess.run(["git", "-C", remoto, "init", "--bare", "-q"], check=True)
+            subprocess.run(["git", "-C", self.tmp, "remote", "add", "origin", remoto], check=True)
+            subprocess.run(["git", "-C", self.tmp, "checkout", "-q", "-b", "inbox"], check=True)
+            os.makedirs(os.path.join(self.tmp, "specs"), exist_ok=True)
+            os.makedirs(os.path.join(self.tmp, "docs"), exist_ok=True)
+            with open(os.path.join(self.tmp, "specs", "inbox.md"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(
+                    "## REQ-001 — Pendiente\n- **Estado:** Pendiente\n\n"
+                    "## REQ-002 — Cerrado\n- **Estado:** Cerrado\n"
+                )
+            with open(os.path.join(self.tmp, "docs", "BUGS.md"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("| ID | Tipo | Estado |\n|---|---|---|\n| BUG-001 | Bug real | Pendiente |\n| BUG-002 | Bug real | Cerrado |\n")
+            subprocess.run(["git", "-C", self.tmp, "add", "specs/inbox.md", "docs/BUGS.md"], check=True)
+            subprocess.run(["git", "-C", self.tmp, "commit", "-q", "-m", "inbox"], check=True)
+            subprocess.run(["git", "-C", self.tmp, "push", "-q", "origin", "inbox"], check=True)
+            subprocess.run(["git", "-C", self.tmp, "checkout", "-q", "-"], check=True)
+
+            r_ok = self._correr("inbox", "--rama-inbox", "inbox")
+            self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+            self.assertIn("req_sin_spec=1 bugs_sin_cierre=1", r_ok.stdout)
+            self.assertIn("REQ-001", r_ok.stdout)
+            self.assertIn("BUG-001", r_ok.stdout)
+        finally:
+            shutil.rmtree(remoto, ignore_errors=True)
+
+    def test_cierre_resume_tareas_y_valida_slug(self):
+        r_inv = self._correr("cierre", "../invalido")
+        self.assertEqual(r_inv.returncode, 2)
+
+        self._crear_spec(extras={
+            "tasks.md": (
+                "# Tareas\n\n"
+                "## T1 — Primera · Responsable: Implementador\n- [x] Listo\n\n"
+                "## T2 — Segunda · Responsable: Implementador\n- [ ] Pendiente\n\n"
+                + ("Detalle de tareas. " * 6) + "\n"
+            )
+        })
+        r_ok = self._correr("cierre", "demo-spec")
+        self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+        self.assertIn("OK cierre demo-spec tareas=1/2 pendientes=1 dudas=0 privacidad=0", r_ok.stdout)
+        self.assertIn("Pendientes: T2", r_ok.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
