@@ -49,7 +49,10 @@
 Ninguna fase se da por pasada sin la herramienta que le corresponde (detalle en `AGENTS.md` §4.1):
 - Fase 0: `ciclo-local.py sync`. Fase 1–2: `ciclo-local.py auditar-spec <slug>`. Fase 2.5–3: `ciclo-local.py encargo <slug> <Tn> [--verificar-rojo]`. Fase 4: `ciclo-local.py diff-contrato <slug>` y `ciclo-local.py verificar --con-verificacion`.
 - Antes de cada commit: `<COMANDO-VERIFICACION>`.
-- Archivos de más de 300 líneas: `codebase-memory-mcp`; decisiones previas: `engram`; documentación y PR/ramas: MCP `context7`/`github` (solo en `pi`/`opencode`).
+- Archivos de código de más de 300 líneas: `codebase-memory-mcp`; decisiones previas: `engram`; documentación y PR/ramas: MCP `context7`/`github` (solo en `pi`/`opencode`).
+- **Ahorro en `agy` para Markdown (`docs/*.md`):** `git grep` (0 tokens) primero; **prohibido** leer `docs/*.md` de más de 150 líneas completos (leer solo el bloque localizado) y **prohibido** usar `codebase-memory-mcp` en archivos Markdown.
+- **Fallback directo de cuota (`#291`, sin bucles en OpenCode):** **0 tokens** (`git grep` / `scripts/ciclo-local.py`) → `opencode` modelo principal → si falla por cuota o *rate-limit*, **NO** reintentar otros modelos gratuitos y saltar directo a `claude --model haiku` (sin subagentes ni inyección en `opencode.json`) únicamente para `specs/`, auditorías de docs, borradores de pruebas y texto/CSS (`<15` líneas).
+- **Vía rápida solo flujo/docs:** si el cambio toca únicamente documentación/flujo (cero código de producción, scripts ni pruebas), validar solo con `<COMANDO-VERIFICACION> --sin-pruebas` (sin suite completa) y permitir push directo a `main` con autorización explícita de la dueña del proyecto.
 - Interfaz: herramienta de inspección visual del proyecto (`chrome-devtools-mcp` solo bajo demanda). Delegación: `pi`, `opencode` y `claude`.
 - Cada reporte de fase incluye `Herramientas ejecutadas:`. Prohibido sustituir manualmente una herramienta existente salvo fallo documentado en esa línea.
 

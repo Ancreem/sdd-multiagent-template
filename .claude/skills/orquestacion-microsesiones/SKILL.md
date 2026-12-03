@@ -10,7 +10,8 @@ Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin 
 ## 1. Micro-sesiones con `/clear`
 
 - Acota cada entrega a **un paso pequeño y cerrable** (una tarea atómica de `tasks.md`, un documento, una verificación).
-- No arrastres contexto: lee solo lo que el paso necesita (grafo de `codebase-memory-mcp` antes que archivos largos).
+- No arrastres contexto: lee solo lo que el paso necesita (grafo de `codebase-memory-mcp` antes que archivos de código largos `>300` líneas).
+- **Ahorro en `agy` para Markdown (`docs/*.md`):** usa `git grep` (0 tokens) primero; **prohibido** leer `docs/*.md` de más de 150 líneas completos (lee solo el rango localizado) y **prohibido** usar `codebase-memory-mcp` en archivos Markdown.
 - En cada corte natural recomienda `/clear`; así se evita contexto basura y gasto innecesario de cuota.
 - Si el paso crece, divídelo y deja el resto para la siguiente micro-sesión.
 
@@ -32,7 +33,7 @@ Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin 
 
 - Cuando un cambio sea **solo de documentación o flujo** (cero código de producción, cero scripts de proyecto, cero pruebas), validar únicamente con el chequeo previo sin pruebas (`<COMANDO-VERIFICACION> --sin-pruebas`, sin suite completa) y permitir push directo a `main` si cuenta con autorización explícita de la dueña del proyecto.
 
-### Fallback directo de cuota (sin bucles en OpenCode)
+### Fallback directo de cuota (`#291`, sin bucles en OpenCode)
 
 - Cadena obligatoria: **0 tokens** (`git grep` / `<SCRIPT-CICLO-LOCAL>`) → **`opencode` modelo principal** → si falla por cuota o *rate-limit*, **NO** reintentar otros modelos gratuitos de OpenCode y saltar directo a la CLI oficial **`claude --model haiku`** (sin subagentes y sin inyectar Claude Pro en `opencode.json`).
 - Alcance exclusivo de `claude --model haiku` como fallback: `specs/`, auditorías de documentación, borradores de pruebas y texto/CSS (`<15` líneas). **TDD Verde crítico sigue en Sonnet/Opus.**

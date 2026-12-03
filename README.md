@@ -34,7 +34,7 @@ flowchart TD
     end
 
     subgraph Ejecucion ["Agentes Aislados por Fase (git worktree)"]
-        Spec["📝 OpenCode (Modelos Gratis con Rotación)<br/>Ruta rápida &lt;15L texto/CSS · Fase 1-2 specs/<br/>Borradores pruebas no críticas<br/>worktree: opencode-spec"]:::freeAgent
+        Spec["📝 OpenCode (Modelo Principal)<br/>Fallback directo: claude --model haiku (#291, sin bucles)<br/>Ruta rápida &lt;15L texto/CSS · Fase 1-2 specs/<br/>Borradores pruebas no críticas<br/>worktree: opencode-spec"]:::freeAgent
         Impl["⚡ Implementador Quirúrgico (ub-mode, SIN subagentes)<br/>(Claude Code Pro - Lógica/Backend/Frontend/Seguridad)<br/>worktree: claude-impl"]:::paidAgent
         Bugs["🐛 Corrector de Bugs Reales (ub-mode, SIN subagentes)<br/>(Claude Code Pro - TDD Verde)<br/>worktree: claude-bugs"]:::paidAgent
     end
@@ -67,12 +67,12 @@ flowchart TD
     BugsDoc -->|"Bug real aprobado"| Red
     Red -->|"6a. TDD Rojo (Feature compleja)"| Impl
     Red -->|"6b. TDD Rojo (Bug real)"| Bugs
-    Red -->|"6c. Ruta rápida auditada"| Git
+    Red -->|"6c. Ruta rápida auditada / Vía rápida docs<br/>(git grep 0T, sin docs/*.md >150L ni grafo en MD)"| Git
     Impl <-->|"Firmas puntuales"| CodeGraph
     Bugs <-->|"Firmas puntuales"| CodeGraph
     Impl -->|"7. Código mínimo en Verde"| Git
     Bugs -->|"7. Fix mínimo en Verde"| Git
-    Git <-->|"verificar compacto"| Ciclo
+    Git <-->|"verificar compacto / --sin-pruebas (docs)"| Ciclo
     Git -->|"8. QA, actualiza diagrama y abre PR"| User
     Git -.->|"Cierre sanitizado + /clear"| Engram
     User -->|"9. Confirma en local → actualiza registro"| ReqDoc
