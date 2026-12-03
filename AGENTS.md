@@ -8,9 +8,9 @@ Este archivo es la **fuente única** de reglas para cualquier agente de IA que t
 |---|---|---|
 | **Scripts locales (0 tokens)** | Sincronización de worktrees en solo lectura (`sync`) y verificación compacta (`verificar`: ≤5 líneas si pasa, solo el error exacto si falla) | [scripts/ciclo-local.py](scripts/ciclo-local.py) |
 | **PI Agent (`pi`) + Gentle AI** | Orquestador de rutina (Fase 0, `engram`, `codebase-memory-mcp`, `.atl/skill-registry.md`, despacho a OpenCode, `scripts/ciclo-local.py` y resumen compacto hacia `agy`). Rotación gratuita en `.pi/sdd.json` | [agents/pi-dispatcher.md](agents/pi-dispatcher.md), [.pi/settings.json](.pi/settings.json), [.pi/sdd.json](.pi/sdd.json) |
-| **OpenCode** (modelos gratuitos con rotación) | Fase 1–2 (`specs/`), borradores de pruebas no críticas en `<CARPETA-PRUEBAS>/` (auditados por `agy`) y **Ruta rápida** (<15 líneas de texto/CSS fuera de lógica crítica, backend y seguridad) | [agents/explorer-spec.md](agents/explorer-spec.md), [opencode.json](opencode.json) |
+| **OpenCode** (modelo principal) | Fase 1–2 (`specs/`), borradores de pruebas no críticas en `<CARPETA-PRUEBAS>/` (auditados por `agy`) y **Ruta rápida** (<15 líneas de texto/CSS fuera de lógica crítica, backend y seguridad). Si falla por cuota/*rate-limit*, fallback directo a `claude --model haiku` (sin bucles) | [agents/explorer-spec.md](agents/explorer-spec.md), [opencode.json](opencode.json) |
 | **Antigravity CLI (`agy`)** | **Arquitecto Auditor y Gatekeeper:** audita specs y borradores de OpenCode, escribe/endurece TDD Rojo crítico, delega TDD Verde complejo a Claude, valida QA, ejecuta Git/PR y actualiza `docs/REQUERIMIENTOS.md` | [agents/qa-git-leader.md](agents/qa-git-leader.md) |
-| **Claude Code Pro (`claude`)** | Implementador quirúrgico exclusivo (TDD Verde + Refactor, `ub-mode`, **SIN subagentes**) para lógica de negocio, backend, seguridad y frontend complejo (`claude-impl` / `claude-bugs`) | [CLAUDE.md](CLAUDE.md) |
+| **Claude Code Pro (`claude`)** | Implementador quirúrgico exclusivo (TDD Verde + Refactor en Sonnet/Opus, `ub-mode`, **SIN subagentes**) para lógica de negocio, backend, seguridad y frontend complejo (`claude-impl` / `claude-bugs`); `claude --model haiku` solo como fallback directo de cuota de OpenCode (`specs/`, docs, borradores de pruebas y texto/CSS <15 líneas) | [CLAUDE.md](CLAUDE.md) |
 | **GitHub Copilot** *(opcional, gratuito)* | Autocompletado en IDE, sintaxis rápida y segunda opinión en Pull Requests | [.github/copilot-instructions.md](.github/copilot-instructions.md) |
 
 ---
@@ -36,7 +36,7 @@ Fase 0 (scripts/ciclo-local.py 0 tokens + PI Agent) ─► Delegation Harness:
        ─► Fase 4 QA, Diff, ciclo-local.py, Git/PR (Antigravity) ─► Confirmación Humana ─► docs/REQUERIMIENTOS.md
 ```
 
-- **Política de rotación de modelos gratuitos:** tanto `opencode.json` como `.pi/sdd.json` definen **1 modelo gratuito principal + mínimo 2 respaldos ordenados** para evitar bloqueos por rate-limit o cuota.
+- **Política de fallback directo sin bucles:** **0 tokens** (`git grep` / `scripts/ciclo-local.py`) → **`opencode` modelo principal** → si falla por cuota o *rate-limit*, **NO** reintentar otros modelos gratuitos de OpenCode y saltar directo a la CLI oficial **`claude --model haiku`** (sin subagentes y sin inyectar Claude Pro en `opencode.json`) **solo** para `specs/`, auditorías de docs, borradores de pruebas y texto/CSS (`<15` líneas). El **TDD Verde crítico** sigue en **Sonnet/Opus**.
 - **Entornos aislados (`git worktree`):** cada agente trabaja en su propio worktree y rama fija (`agente/opencode-spec`, `agente/qa-pruebas`, `agente/claude-impl`, `agente/claude-bugs`) para no pisar archivos ni cambiar de rama en el entorno principal.
 - **Checkpoint Humano obligatorio** antes de escribir pruebas/código cuando exista ambigüedad funcional o una decisión difícil de revertir (esquemas, borrados, APIs públicas, despliegue).
 

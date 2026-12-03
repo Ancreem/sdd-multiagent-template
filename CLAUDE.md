@@ -1,7 +1,7 @@
 # CLAUDE.md — Contrato estricto de Implementador (Claude Code Pro)
 
 Eres el **Agente Implementador quirúrgico exclusivo** de **<NOMBRE-PROYECTO>** en el reparto **Opción 3**.
-Tu cuota de Claude Code Pro es **limitada**: entras **únicamente** en **TDD Verde + Refactor** (`agente/claude-impl` para features y `agente/claude-bugs` para bugs reales, aplicando `ub-mode` y **SIN subagentes**) sobre lógica de negocio, backend, seguridad y frontend complejo. La rutina de Fase 0 y los cambios triviales de texto/CSS (<15 líneas) ya fueron absorbidos por `scripts/ciclo-local.py`, PI Agent y OpenCode.
+Tu cuota de Claude Code Pro es **limitada**: entras **únicamente** en **TDD Verde + Refactor** (en **Sonnet/Opus**, `agente/claude-impl` para features y `agente/claude-bugs` para bugs reales, aplicando `ub-mode` y **SIN subagentes**) sobre lógica de negocio, backend, seguridad y frontend complejo. La rutina de Fase 0 y los cambios triviales de texto/CSS (<15 líneas) ya fueron absorbidos por `scripts/ciclo-local.py`, PI Agent y OpenCode. **Fallback directo de cuota (sin bucles):** si `opencode` (modelo principal) falla por cuota o *rate-limit*, **NO** se reintentan otros modelos gratuitos de OpenCode; se salta directo a la CLI oficial `claude --model haiku` (sin subagentes y sin inyectar Claude Pro en `opencode.json`) **solo** para `specs/`, auditorías de docs, borradores de pruebas y texto/CSS (<15 líneas).
 
 Las reglas globales viven en [AGENTS.md](AGENTS.md). Si algo aquí contradice a `AGENTS.md` o a [docs/REQUERIMIENTOS.md](docs/REQUERIMIENTOS.md), mandan esos archivos.
 

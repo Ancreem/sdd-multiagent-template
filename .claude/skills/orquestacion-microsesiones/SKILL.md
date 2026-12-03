@@ -32,6 +32,11 @@ Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin 
 
 - Cuando un cambio sea **solo de documentación o flujo** (cero código de producción, cero scripts de proyecto, cero pruebas), validar únicamente con el chequeo previo sin pruebas (`<COMANDO-VERIFICACION> --sin-pruebas`, sin suite completa) y permitir push directo a `main` si cuenta con autorización explícita de la dueña del proyecto.
 
+### Fallback directo de cuota (sin bucles en OpenCode)
+
+- Cadena obligatoria: **0 tokens** (`git grep` / `<SCRIPT-CICLO-LOCAL>`) → **`opencode` modelo principal** → si falla por cuota o *rate-limit*, **NO** reintentar otros modelos gratuitos de OpenCode y saltar directo a la CLI oficial **`claude --model haiku`** (sin subagentes y sin inyectar Claude Pro en `opencode.json`).
+- Alcance exclusivo de `claude --model haiku` como fallback: `specs/`, auditorías de documentación, borradores de pruebas y texto/CSS (`<15` líneas). **TDD Verde crítico sigue en Sonnet/Opus.**
+
 ## 4. Pre-autorización de sandbox
 
 - Al inicio de cada prompt o encargo, **declara la lista mínima de permisos locales estrictamente necesarios** para ese paso, por ejemplo: `python` (pruebas y herramientas), `git` de solo lectura, `pi`, `opencode`, `claude`, lectura de `<CARPETA-DEL-PROYECTO>` y escritura **solo** en los archivos del alcance declarado.
