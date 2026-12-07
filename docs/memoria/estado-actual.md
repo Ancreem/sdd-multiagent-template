@@ -13,7 +13,7 @@ Este archivo es la memoria persistente en disco del proyecto. No se actualiza so
 
 ## Estado de git y líneas activas
 
-- Rama base: `main` (limpia y sincronizada con `origin/main` tras commit/push de desalineaciones en docs).
+- Rama base: `main` (limpia y sincronizada con `origin/main` tras commit/push de sincronización de docs).
 - Piezas cerradas:
   - **Migración `engram` → `docs/memoria/`:** actualizados 10 archivos (`.claude/skills/orquestacion-microsesiones/SKILL.md`, `.mcp.json`, `.pi/mcp.json`, `.pi/sdd.json`, `.pi/settings.json`, `agents/pi-dispatcher.md`, `agents/qa-git-leader.md`, `docs/HERRAMIENTAS_IA.md`, `opencode.json`, `openspec/config.yaml`) y eliminado `scripts/__pycache__/`.
   - **GitHub Copilot Student** en la plantilla (vía rápida flujo/docs): `AGENTS.md` (§ tabla de reparto, §1.1 y §2), `.github/copilot-instructions.md` y Diagrama Vivo en `README.md`.
@@ -24,7 +24,11 @@ Este archivo es la memoria persistente en disco del proyecto. No se actualiza so
     - `docs/HERRAMIENTAS_IA.md`: alineada la fila de **GitHub Copilot Student** (`AGENTS.md` §1.1 y §2) y actualizado `orquestacion-microsesiones` a **Modo Autónomo acotado**.
     - `README.md`: añadido marcador `<SCRIPT-CICLO-LOCAL>` y los 8 archivos con marcadores faltantes en «Cómo usar esta plantilla».
     - Commiteado y pusheado a `main` tras confirmación explícita de la dueña.
-- Siguiente paso acordado: definir la siguiente mejora, sincronización o verificación en la plantilla.
+  - **Guía de sincronización preparada (`main` `ccc7abd`):** checklist por bloques (sobreescribir vs fusionar vs nuevo) para proyectos derivados, más nota de brecha en la skill global `sdd-multiagente-setup/SKILL.md` (aún cita `engram` y omite `ciclo-local.py` y `.github/copilot-instructions.md`).
+  - **Skill global `sdd-multiagente-setup/SKILL.md` actualizada:** eliminadas referencias a `engram`/`gentle-engram` y alineada con `docs/memoria/` (Lazy Loading), `scripts/ciclo-local.py`, `agents/pi-dispatcher.md`, `.claude/skills/orquestacion-microsesiones/SKILL.md` y `.github/copilot-instructions.md` (Copilot Student opcional).
+  - **Sincronización en repo derivado (`Ancreem/Google-API`):** verificado `0` referencias a `engram`; `scripts/ciclo-local.py`, `.github/copilot-instructions.md` y `orquestacion-microsesiones` ya alineados; actualizado `docs/HERRAMIENTAS_IA.md` (Copilot Student y Modo Autónomo acotado).
+  - **Sincronización de docs commiteada y pusheada (`origin/main`):** `docs/memoria/estado-actual.md` en `sdd-multiagent-template` y `docs/HERRAMIENTAS_IA.md` + `docs/memoria/estado-actual.md` en `Ancreem/Google-API`.
+- Siguiente paso acordado: continuar en `Ancreem/Google-API` (con autorización: commit de T0 en `agente/qa-pruebas`, sync `agente/claude-impl` y delegación de `T1` de `001-core-db-webhook` a Claude) o definir nueva mejora en la plantilla.
 
 ## Cómo mantener este índice
 
