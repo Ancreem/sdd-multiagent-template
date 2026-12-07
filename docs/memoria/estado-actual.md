@@ -18,7 +18,8 @@ Este archivo es la memoria persistente en disco del proyecto. No se actualiza so
   - **Migración `engram` → `docs/memoria/`:** actualizados 10 archivos (`.claude/skills/orquestacion-microsesiones/SKILL.md`, `.mcp.json`, `.pi/mcp.json`, `.pi/sdd.json`, `.pi/settings.json`, `agents/pi-dispatcher.md`, `agents/qa-git-leader.md`, `docs/HERRAMIENTAS_IA.md`, `opencode.json`, `openspec/config.yaml`) y eliminado `scripts/__pycache__/`.
   - **GitHub Copilot Student** en la plantilla (vía rápida flujo/docs): `AGENTS.md` (§ tabla de reparto, §1.1 y §2), `.github/copilot-instructions.md` y Diagrama Vivo en `README.md`.
   - **Verificación de `scripts/ciclo-local.py` fuera del sandbox (`BypassSandbox: true`):** `sync --sin-fetch` OK (exit 0); `inbox` (exit 1: `origin/inbox` no disponible) y `verificar` (exit 1: placeholder `<COMANDO-PRUEBAS>` en `.pi/sdd.json`), comportamiento esperado en la plantilla.
-- Siguiente paso acordado: definir la siguiente mejora o pieza de la plantilla `sdd-multiagent-template`.
+  - **Guía NotebookLM vía Apps Script (vía rápida flujo/docs):** creada [docs/CONECTAR-NOTEBOOKLM.md](docs/CONECTAR-NOTEBOOKLM.md) (100% sanitizada con marcadores genéricos, PAT fine-grained solo lectura, `Google Docs API v1`, `GITHUB_TOKEN` en `ScriptProperties`, filtro de rutas privadas + redacción, `batchUpdate` incremental y activador cada 15 min) y enlazada en `docs/HERRAMIENTAS_IA.md` y `README.md`; validado chequeo de privacidad con `git grep --untracked` (0 coincidencias de referencias internas). Pendiente autorización humana para commit y push a `main`.
+- Siguiente paso acordado: confirmar si se autoriza commit y push a `main` de la guía NotebookLM, o definir la siguiente mejora de la plantilla.
 
 ## Cómo mantener este índice
 

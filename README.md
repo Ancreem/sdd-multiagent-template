@@ -137,4 +137,5 @@ Este repositorio es vivo: cada vez que en un proyecto real se refine una regla, 
 - `docs/REQUERIMIENTOS.md` — Plantilla de registro oficial de requerimientos confirmados.
 - `docs/BUGS.md` — Triaje y cola separada de bugs (`Bug real` vs `Intencional (prevención)` vs `Cambio nuevo`) para el agente dedicado `claude-bugs`.
 - `docs/HERRAMIENTAS_IA.md` — Catálogo de MCPs (`codebase-memory-mcp`, etc.), memoria en disco (`docs/memoria/`), runtime y skills del flujo.
+- `docs/CONECTAR-NOTEBOOKLM.md` — Guía sanitizada para publicar una copia de texto filtrado del repositorio privado en un Google Doc (Apps Script + PAT fine-grained de solo lectura) y consultarla desde NotebookLM.
 - `openspec/config.yaml`, `.pi/`, `.mcp.json`, `opencode.json`, `.cbmignore` — Configuración MCP, OpenSpec, rotación de modelos gratuitos y cortafuegos de privacidad.

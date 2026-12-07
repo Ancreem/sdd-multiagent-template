@@ -37,6 +37,7 @@ Este documento describe los complementos (servidores **MCP**, runtime SDD y **sk
 | **GitHub Copilot** *(opcional, gratuito)* | Autocompletado en IDE, sintaxis rápida y segunda opinión opcional en Pull Requests. | `.github/copilot-instructions.md` |
 | **`git worktree`** | Aislamiento físico por agente (`opencode-spec`, `qa-pruebas`, `claude-impl`, `claude-bugs`) para trabajar en ramas fijas sin pisar archivos ni copiar datos ignorados. | `scripts/crear-worktrees.ps1` |
 | **GitHub CLI (`gh`)** | Creación y revisión de Pull Requests (ejecutado exclusivamente por Antigravity con permiso explícito). | — |
+| **Puente Google Doc → NotebookLM (Apps Script)** *(opcional)* | Publica una copia de **texto filtrado** del repositorio privado en un Google Doc y lo actualiza cada 15 minutos, para consultarlo desde NotebookLM sin exponer el token ni el repositorio. PAT fine-grained de solo lectura (`Contents` + `Metadata`). | [CONECTAR-NOTEBOOKLM.md](CONECTAR-NOTEBOOKLM.md) |
 
 ---
 
