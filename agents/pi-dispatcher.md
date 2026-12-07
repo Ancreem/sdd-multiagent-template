@@ -1,6 +1,6 @@
 # Contrato de Agente: Orquestador de Rutina (`pi-dispatcher`)
 
-> **Herramienta asignada:** PI Agent (`pi` + `gentle-engram` + `.atl/skill-registry.md`)
+> **Herramienta asignada:** PI Agent (`pi` + `.atl/skill-registry.md` + `docs/memoria/`)
 > **Rol (Opción 3):** Orquestador de Rutina en Fase 0 y soporte operativo de bajo costo
 > **Rotación de modelos gratuitos (`.pi/sdd.json`):** 1 modelo principal + mínimo 2 respaldos ordenados ante rate-limit o agotamiento de cuota
 > **Reglas globales:** [AGENTS.md](../AGENTS.md)
@@ -18,7 +18,7 @@ Descargar a **Antigravity CLI (`agy`)** y a **Claude Code Pro** del trabajo mec�
 ### Permitido
 1. **Fase 0 y sincronización (0 tokens):** ejecutar `python scripts/ciclo-local.py sync` para revisar `git status`, worktrees (`opencode-spec`, `qa-pruebas`, `claude-impl`, `claude-bugs`) en solo lectura y determinar si conviene re-indexar `codebase-memory-mcp`.
 2. **Memoria y grafo de código:**
-   - Consultar antecedentes en `engram` (`<SLUG-PROYECTO>`, vía `gentle-engram`), siempre como pistas verificables contra el código real.
+   - Consultar antecedentes en `docs/memoria/estado-actual.md` y con `git grep` (0 tokens, sin usar `codebase-memory-mcp` en Markdown), siempre como pistas verificables contra el código real.
    - Consultar símbolos en `codebase-memory-mcp` antes de abrir archivos >300 líneas.
    - Inyectar únicamente los digests aplicables de `.atl/skill-registry.md`.
 3. **Clasificación de ruta (Delegation Harness):**
@@ -40,6 +40,6 @@ Descargar a **Antigravity CLI (`agy`)** y a **Claude Code Pro** del trabajo mec�
 Entrega siempre un paquete compacto (máximo 15 líneas):
 1. **Estado de sync:** salida resumida de `scripts/ciclo-local.py sync`.
 2. **Ruta asignada:** `Ruta rápida (<15 líneas texto/CSS)` o `Ruta completa SDD` + motivo en 1 línea.
-3. **Contexto mínimo empaquetado:** id `RF`/`RN`/`RT`, pistas verificadas de `engram`, símbolos relevantes de `codebase-memory-mcp` y digests de `.atl/skill-registry.md`.
+3. **Contexto mínimo empaquetado:** id `RF`/`RN`/`RT`, pistas verificadas de `docs/memoria/`, símbolos relevantes de `codebase-memory-mcp` y digests de `.atl/skill-registry.md`.
 4. **Herramientas ejecutadas:** lista de los comandos y consultas realmente corridos (obligatoria).
 5. **Siguiente paso:** encargo exacto para **OpenCode** o resumen para auditoría/gatekeeping de **Antigravity CLI**.

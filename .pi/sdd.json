@@ -72,7 +72,7 @@
       "modelProfile": "modelRotation.piDispatcher",
       "contract": "agents/pi-dispatcher.md",
       "localCommand": "python scripts/ciclo-local.py sync",
-      "mcpTools": ["codebase-memory-mcp", "engram"],
+      "mcpTools": ["codebase-memory-mcp"],
       "handoffTo": ["opencode", "antigravity-cli"]
     },
     "sdd-explore": {
@@ -81,7 +81,7 @@
       "profile": "modelRotation.opencodeFree",
       "contract": "agents/explorer-spec.md",
       "readOnlyCode": true,
-      "mcpTools": ["codebase-memory-mcp", "engram"]
+      "mcpTools": ["codebase-memory-mcp"]
     },
     "sdd-propose": {
       "executor": "external-handoff",
@@ -126,7 +126,7 @@
       "note": "Invocar manualmente vía CLI oficial de Claude Code (ub-mode, SIN subagentes); NUNCA inyectar sesión Claude Pro como API no oficial.",
       "contract": "CLAUDE.md",
       "forbidEditing": ["<CARPETA-PRUEBAS>/**", "docs/REQUERIMIENTOS.md", ".claude/**"],
-      "mcpTools": ["codebase-memory-mcp", "engram"]
+      "mcpTools": ["codebase-memory-mcp"]
     },
     "sdd-verify": {
       "executor": "external-handoff",

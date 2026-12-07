@@ -1,8 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "packages": [
-    "npm:gentle-pi",
-    "npm:gentle-engram"
+    "npm:gentle-pi"
   ],
   "sdd": {
     "config": "openspec/config.yaml",
@@ -14,8 +13,8 @@
     ]
   },
   "memory": {
-    "provider": "engram",
-    "project": "<SLUG-PROYECTO>"
+    "provider": "docs-memoria",
+    "index": "docs/memoria/estado-actual.md"
   },
   "privacy": {
     "respectIgnoreFiles": [

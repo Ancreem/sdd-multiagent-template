@@ -9,7 +9,7 @@ Este documento describe los complementos (servidores **MCP**, runtime SDD y **sk
 | MCP | Para qué sirve | Dónde se configura | Regla de uso |
 |---|---|---|---|
 | **`codebase-memory-mcp`** | Construye un grafo semántico de símbolos, llamadas y dependencias del repositorio (`get_file_outline`, `search_graph`, `get_code_snippet`, `trace_path`). | `.mcp.json` (`--tool-profile=analysis`), `opencode.json` (`--tool-profile=analysis`), `.pi/mcp.json` (`lazy`) | **Grafo primero:** consultar el grafo antes de abrir archivos completos de más de 300 líneas. Exclusiones obligatorias en `.cbmignore`. |
-| **`engram`** | Memoria persistente local compartida entre todos los agentes (Antigravity, Claude Code, OpenCode y PI Agent) para decisiones arquitectónicas, bugs resueltos y estado de fases SDD. | `.mcp.json`, `opencode.json`, `.pi/mcp.json` (`--tools=agent --project "<SLUG-PROYECTO>"`) | Tratar los recuerdos como **pistas verificables** contra el código real y `docs/REQUERIMIENTOS.md`. **Nunca** guardar secretos ni datos privados. |
+| **`docs/memoria/` (Lazy Loading)** | Memoria persistente en disco (`estado-actual.md` ≤80L + temáticos 50–150L) compartida entre todos los agentes. | `docs/memoria/estado-actual.md` | Leer solo el índice al iniciar, buscar con `git grep` (0 tokens), **prohibido** usar `codebase-memory-mcp` sobre Markdown. **Nunca** guardar secretos ni datos privados. |
 | **`context7`** *(opcional)* | Consulta documentación actualizada de librerías y frameworks externos al redactar `design.md`. | Configuración MCP de usuario o proyecto | Útil para evitar APIs obsoletas sin pasar nunca datos internos del negocio. |
 
 ### Comandos frecuentes de MCP
@@ -18,10 +18,9 @@ Este documento describe los complementos (servidores **MCP**, runtime SDD y **sk
   ```powershell
   codebase-memory-mcp cli --progress index_repository --repo-path "<CARPETA-DEL-PROYECTO>"
   ```
-- **Buscar o guardar memoria sanitizada en Engram:**
+- **Buscar memoria sanitizada en `docs/memoria/` (0 tokens):**
   ```powershell
-  engram search "<tema>" --project "<SLUG-PROYECTO>"
-  engram save "<ID>: <título>" "<decisión técnica sanitizada>" --type decision --project "<SLUG-PROYECTO>"
+  git grep "<tema>" -- docs/memoria/
   ```
 
 ---
@@ -31,7 +30,7 @@ Este documento describe los complementos (servidores **MCP**, runtime SDD y **sk
 | Herramienta | Rol en el flujo (Opción 3) | Configuración |
 |---|---|---|
 | **Scripts locales (`scripts/ciclo-local.py`, 0 tokens)** | Sincronización de worktrees en lectura (`sync [--sin-fetch]`), verificación compacta (`verificar [--impactadas] [--con-verificacion]`), contratos (`auditar-spec`, `encargo`, `diff-contrato`), bandeja (`inbox`) y resumen de cierre (`cierre`). Para `<COMANDO-VERIFICACION>`, se recomienda soportar `--solo-staged` para auditar únicamente el índice cuando hay cambios ajenos sin preparar. | `scripts/ciclo-local.py`, `.pi/sdd.json` |
-| **PI Agent (`pi`) + Gentle AI** (`gentle-pi`, `gentle-engram`) | Orquestador de rutina (Fase 0, `engram`, `codebase-memory-mcp`, `.atl/skill-registry.md`, despacho a OpenCode y `ciclo-local.py`) con rotación gratuita (1 principal + ≥2 respaldos). | `agents/pi-dispatcher.md`, `.pi/settings.json`, `.pi/sdd.json`, `.pi/mcp.json`, `openspec/config.yaml` |
+| **PI Agent (`pi`) + Gentle AI** (`gentle-pi`, `skill-registry`) | Orquestador de rutina (Fase 0, `docs/memoria/`, `codebase-memory-mcp`, `.atl/skill-registry.md`, despacho a OpenCode y `ciclo-local.py`) con rotación gratuita (1 principal + ≥2 respaldos). | `agents/pi-dispatcher.md`, `.pi/settings.json`, `.pi/sdd.json`, `.pi/mcp.json`, `openspec/config.yaml` |
 | **OpenCode** (modelos gratuitos con rotación) | Explorador y redactor de `specs/` (`opencode-spec`), borradores de pruebas no críticas (auditados por `agy`) y **Ruta rápida** (<15 líneas texto/CSS) con 1 principal + ≥2 respaldos. | `agents/explorer-spec.md`, `opencode.json` |
 | **Antigravity CLI (`agy`)** | **Arquitecto Auditor y Gatekeeper** (`qa-pruebas`): audita specs/borradores, escribe/endurece TDD Rojo crítico, delega TDD Verde complejo a Claude, valida QA, ejecuta Git/PR y actualiza `docs/REQUERIMIENTOS.md`. | `agents/qa-git-leader.md` |
 | **Claude Code Pro (`claude`)** | Implementador quirúrgico (`claude-impl` y `claude-bugs`, `ub-mode`, **SIN subagentes**) exclusivo para lógica de negocio, backend, seguridad y frontend complejo. | `CLAUDE.md`, `.mcp.json` |
@@ -52,8 +51,8 @@ Las skills son archivos Markdown (`SKILL.md`) que estandarizan procedimientos re
 | Skill | Quién la ejecuta | Cuándo aplica |
 |---|---|---|
 | **`registro-requerimientos`** | **Antigravity** | Solo después de que la dueña del proyecto pruebe en local y confirme que el requerimiento quedó bien. Actualiza `docs/REQUERIMIENTOS.md`. |
-| **`retomar-requerimiento`** | **Antigravity / OpenCode** | Al retomar o modificar un requerimiento previo (contrasta código real, `docs/REQUERIMIENTOS.md` y `engram`). |
-| **`orquestacion-microsesiones`** | **Antigravity / PI Agent** | Al iniciar o cerrar cualquier sesión de orquestación: micro-sesiones cerrables con `/clear`, cierre con `engram` + prompt auto-propagable y Modo Autónomo por ausencia con líneas rojas. |
+| **`retomar-requerimiento`** | **Antigravity / OpenCode** | Al retomar o modificar un requerimiento previo (contrasta código real, `docs/REQUERIMIENTOS.md` y `docs/memoria/`). |
+| **`orquestacion-microsesiones`** | **Antigravity / PI Agent** | Al iniciar o cerrar cualquier sesión de orquestación: micro-sesiones cerrables con `/clear`, cierre en `docs/memoria/estado-actual.md` + prompt auto-propagable y Modo Autónomo por ausencia con líneas rojas. |
 | **`guia-de-la-app`** | **OpenCode / Antigravity** | Al empezar sin contexto: mapa de capas, arquitectura y orden de lectura del repositorio. |
 | **`ub-mode`** | **Antigravity / Claude** | Disciplina TDD (*First Make it Work → Then Make it Right*) y pruebas basadas en comportamiento observable. |
 | **Guía de estilo UI** *(si hay frontend)* | **OpenCode / Claude / Antigravity** | Reglas visuales, accesibilidad, responsive y componentes obligatorios del proyecto. |

@@ -13,12 +13,12 @@ Este archivo es la memoria persistente en disco del proyecto. No se actualiza so
 
 ## Estado de git y líneas activas
 
-- Rama base: `main` (commit y push autorizados para los 4 archivos de Copilot Student/docs; quedan otros 10 archivos modificados de la migración `engram` → `docs/memoria/` sin commit en el working tree).
-- Pieza cerrada: Integración de **GitHub Copilot Student** en la plantilla (vía rápida flujo/docs, delegada a OpenCode vía Herdr):
-  - Alcance confirmado: `AGENTS.md` (§ tabla de reparto, §1.1 y checklist de opt-out/privacidad en §2), `.github/copilot-instructions.md` y Diagrama Vivo en `README.md` (sin crear `scripts/revisar_pr.py`).
-  - Reparto: `agy` retiene auditoría crítica, TDD Rojo crítico, QA, gate Git/PR y `docs/REQUERIMIENTOS.md`; Copilot Student absorbe IDE/NES (0 créditos), pre-chequeo local opcional (`/review`, `/diff`) y 2.ª opinión en PR bajo demanda en modo *Lite* (prohibidos `/fleet`, Cloud Agent y review automático *Balanced*).
-  - Validación: `python scripts/ciclo-local.py verificar --comando-pruebas "python -m py_compile scripts/ciclo-local.py"` en verde.
-- Siguiente paso: revisar y decidir commit/push de los 10 archivos restantes de la migración `engram` → `docs/memoria/` (y limpiar `scripts/__pycache__/` si aplica).
+- Rama base: `main` (limpia y sincronizada con `origin/main`; migración `engram` → `docs/memoria/` e integración de Copilot Student ya commiteadas y pusheadas).
+- Piezas cerradas:
+  - **Migración `engram` → `docs/memoria/`:** actualizados 10 archivos (`.claude/skills/orquestacion-microsesiones/SKILL.md`, `.mcp.json`, `.pi/mcp.json`, `.pi/sdd.json`, `.pi/settings.json`, `agents/pi-dispatcher.md`, `agents/qa-git-leader.md`, `docs/HERRAMIENTAS_IA.md`, `opencode.json`, `openspec/config.yaml`) y eliminado `scripts/__pycache__/`.
+  - **GitHub Copilot Student** en la plantilla (vía rápida flujo/docs): `AGENTS.md` (§ tabla de reparto, §1.1 y §2), `.github/copilot-instructions.md` y Diagrama Vivo en `README.md`.
+  - Validación previa: `git grep -n "engram"` sin coincidencias en los 10 archivos migrados; `python scripts/ciclo-local.py sync --sin-fetch` no pudo ejecutarse en sandbox por falta de acceso a `python.exe`.
+- Siguiente paso: definir la siguiente pieza o mejora de la plantilla `sdd-multiagent-template` (o verificar `ciclo-local.py` fuera del sandbox si hace falta).
 
 ## Cómo mantener este índice
 

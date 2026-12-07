@@ -33,9 +33,8 @@ search_strategy:
     ignore_file: .cbmignore
 
 memory:
-  provider: engram
-  project: "<SLUG-PROYECTO>"
-  mcp_server: engram
+  provider: docs-memoria
+  index: "docs/memoria/estado-actual.md"
   sanitize_private_data: true
 
 testing:

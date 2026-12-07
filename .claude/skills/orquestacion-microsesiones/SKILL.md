@@ -1,16 +1,17 @@
 ---
 name: orquestacion-microsesiones
-description: Reglas de orquestación para Antigravity CLI (agy) y PI Agent. Obliga a trabajar en micro-sesiones pequeñas cerrables con /clear; a aplicar «Preguntar primero, cerrar después» abriendo la ventanita nativa de preguntas (2 a 4 opciones, recomendada primero) antes de cerrar o de entregar un prompt de continuación ya resuelto y encabezado por `Contexto: <pieza> — <decisión>`; a mantener una sola ventana activa de agy con prompts cortos que referencian esta skill; a declarar la pre-autorización de sandbox al inicio de cada encargo; y a cerrar guardando estado en engram. Define el Modo Autónomo acotado («Sigue tú solo con el proceso»), que ejecuta directamente pi, opencode, claude y <SCRIPT-CICLO-LOCAL> sin saltarse preguntas abiertas ni líneas rojas. Úsala al iniciar o cerrar cualquier sesión de orquestación, al recibir un prompt de continuación o al delegar a otros agentes.
+description: Reglas de orquestación para Antigravity CLI (agy) y PI Agent. Obliga a trabajar en micro-sesiones pequeñas cerrables con /clear; a aplicar «Preguntar primero, cerrar después» abriendo la ventanita nativa de preguntas (2 a 4 opciones, recomendada primero) antes de cerrar o de entregar un prompt de continuación ya resuelto y encabezado por `Contexto: <pieza> — <decisión>`; a mantener una sola ventana activa de agy con prompts cortos que referencian esta skill; a declarar la pre-autorización de sandbox al inicio de cada encargo; y a cerrar guardando estado en docs/memoria/estado-actual.md (Lazy Loading, 0 tokens con git grep, sin codebase-memory-mcp en MD). Define el Modo Autónomo acotado («Sigue tú solo con el proceso»), que ejecuta directamente pi, opencode, claude y <SCRIPT-CICLO-LOCAL> sin saltarse preguntas abiertas ni líneas rojas. Úsala al iniciar o cerrar cualquier sesión de orquestación, al recibir un prompt de continuación o al delegar a otros agentes.
 ---
 
 # Orquestación en micro-sesiones
 
-Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin perder nada importante. Lo que no está en disco, en Git o en `engram` se pierde al limpiar.
+Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin perder nada importante. Lo que no está en disco (`docs/memoria/`) o en Git se pierde al limpiar.
 
 ## 1. Micro-sesiones con `/clear`
 
 - Acota cada entrega a **un paso pequeño y cerrable** (una tarea atómica de `tasks.md`, un documento, una verificación).
 - No arrastres contexto: lee solo lo que el paso necesita (grafo de `codebase-memory-mcp` antes que archivos de código largos `>300` líneas).
+- **Memoria con Lazy Loading (`docs/memoria/`):** al iniciar sesión lee **solo** `docs/memoria/estado-actual.md` (≤80 líneas); carga un temático (50–150 líneas) únicamente si la tarea lo pide.
 - **Ahorro en `agy` para Markdown (`docs/*.md`):** usa `git grep` (0 tokens) primero; **prohibido** leer `docs/*.md` de más de 150 líneas completos (lee solo el rango localizado) y **prohibido** usar `codebase-memory-mcp` en archivos Markdown.
 - En cada corte natural recomienda `/clear`; así se evita contexto basura y gasto innecesario de cuota.
 - Si el paso crece, divídelo y deja el resto para la siguiente micro-sesión.
@@ -20,7 +21,7 @@ Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin 
 - Siempre que necesites cualquier decisión, confirmación, aclaración o elección del usuario (qué requerimiento o bug iniciar, aprobar una spec, elegir un enfoque técnico, autorizar un paso sensible, etc.), **abre primero tu herramienta nativa de pregunta interactiva (la ventanita de preguntas) con 2 a 4 opciones concretas, la recomendada primero, y detente ahí**.
 - **Prohibido** asumir una opción por defecto, adelantar trabajo no aprobado o imprimir el prompt de la siguiente sesión antes de recibir la respuesta del usuario.
 - **Prohibido** entregar prompts de continuación con huecos por llenar (como `<PEGA AQUÍ TUS RESPUESTAS>`) o que dependan de leer texto largo de arriba para recordar el contexto.
-- Solo **después** de que el usuario responda en la ventanita: guarda la decisión en `engram` (proyecto `"<PROYECTO-ENGRAM>"`, sanitizado), recomienda `/clear` y entrega **únicamente** el siguiente prompt ya resuelto y autocontenido, encabezándolo con una línea corta de contexto (`Contexto: <pieza o tarea exacta> — <decisión tomada>`).
+- Solo **después** de que el usuario responda en la ventanita: guarda la decisión en `docs/memoria/estado-actual.md` (y el temático si aplica, sanitizado), recomienda `/clear` y entrega **únicamente** el siguiente prompt ya resuelto y autocontenido, encabezándolo con una línea corta de contexto (`Contexto: <pieza o tarea exacta> — <decisión tomada>`).
 
 ## 3. Una sola ventana activa de `agy`, Herdr-first y prompts cortos
 
@@ -35,7 +36,7 @@ Cada sesión de `agy` o `pi` debe poder terminarse y limpiarse con `/clear` sin 
 
 ### Fallback directo de cuota (`#291`, sin bucles en OpenCode)
 
-- Cadena obligatoria: **0 tokens** (`git grep` / `<SCRIPT-CICLO-LOCAL>`) → **`opencode` modelo principal** → si falla por cuota o *rate-limit*, **NO** reintentar otros modelos gratuitos de OpenCode y saltar directo a la CLI oficial **`claude --model haiku`** (sin subagentes y sin inyectar Claude Pro en `opencode.json`).
+- Cadena obligatoria: **0 tokens** (`git grep` / `<SCRIPT-CICLO-LOCAL>`) → **`opencode` modelo principal** (en Herdr usar `--timeout 300000` y revisar `herdr agent read <nombre> --source visible`, o `opencode run --format json`, para distinguir trabajo en curso de un error real de cuota/`429`/*rate-limit*) → si falla por cuota o *rate-limit*, **NO** reintentar otros modelos gratuitos de OpenCode y saltar directo a la CLI oficial **`claude --model haiku`** (sin subagentes y sin inyectar Claude Pro en `opencode.json`).
 - Alcance exclusivo de `claude --model haiku` como fallback: `specs/`, auditorías de documentación, borradores de pruebas y texto/CSS (`<15` líneas). **TDD Verde crítico sigue en Sonnet/Opus.**
 
 ## 4. Pre-autorización de sandbox
@@ -63,17 +64,17 @@ Se activa cuando la dueña del proyecto escribe **«Sigue tú solo con el proces
 
 Al terminar **cada** micro-sesión (y solo después de resolver cualquier pregunta abierta en la ventanita interactiva):
 
-1. **Guarda** estado y decisiones sanitizadas en `engram` (proyecto `"<PROYECTO-ENGRAM>"`): qué se hizo, rutas tocadas y qué queda pendiente. Nunca datos privados de `AGENTS.md`.
+1. **Guarda** estado y decisiones sanitizadas en `docs/memoria/estado-actual.md` (≤80L; mueve detalle a un temático de 50–150L si hace falta): qué se hizo, rutas tocadas y qué queda pendiente. Nunca datos privados de `AGENTS.md`.
 2. **Recomienda `/clear`.**
-3. **Entrega el prompt exacto de continuación (≤12 líneas)** (listo para copiar y pegar, ya resuelto, sin huecos por llenar), referenciando esta skill y `engram` para que Windows no lo corte al pegar, encabezado por `Contexto: <pieza o tarea exacta> — <decisión tomada>`:
-   - una línea `Reglas: aplica .claude/skills/orquestacion-microsesiones/SKILL.md (micro-sesiones, preguntar primero, cierre en engram, una sola ventana de agy, sandbox pre-autorizado y modo autónomo acotado)`;
+3. **Entrega el prompt exacto de continuación (≤12 líneas)** (listo para copiar y pegar, ya resuelto, sin huecos por llenar), referenciando esta skill y `docs/memoria/estado-actual.md` para que Windows no lo corte al pegar, encabezado por `Contexto: <pieza o tarea exacta> — <decisión tomada>`:
+   - una línea `Reglas: aplica .claude/skills/orquestacion-microsesiones/SKILL.md (micro-sesiones, preguntar primero, cierre en docs/memoria/estado-actual.md, una sola ventana de agy, sandbox pre-autorizado y modo autónomo acotado)`;
    - el paso concreto y sus archivos permitidos;
    - la pre-autorización de sandbox de ese paso;
-   - la instrucción de cerrar igual (`engram` + `/clear` + prompt corto ≤12 líneas).
+   - la instrucción de cerrar igual (`docs/memoria/estado-actual.md` + `/clear` + prompt corto ≤12 líneas).
 
 ## 7. Recordatorio Tool-First
 
-Sin herramienta no hay pase de fase (`AGENTS.md` §4.1): antes de razonar a mano, corre la herramienta que existe (`scripts/ciclo-local.py sync|auditar-spec|encargo|diff-contrato|verificar|inbox|cierre`, `<COMANDO-VERIFICACION>`, `codebase-memory-mcp`, `engram`). El cierre de cada micro-sesión incluye una línea `Herramientas ejecutadas:` con lo realmente corrido; el prompt de continuación también debe recordar esta regla.
+Sin herramienta no hay pase de fase (`AGENTS.md` §4.1): antes de razonar a mano, corre la herramienta que existe (`scripts/ciclo-local.py sync|auditar-spec|encargo|diff-contrato|verificar|inbox|cierre`, `<COMANDO-VERIFICACION>`, `codebase-memory-mcp`, `git grep`). El cierre de cada micro-sesión incluye una línea `Herramientas ejecutadas:` con lo realmente corrido; el prompt de continuación también debe recordar esta regla.
 
 ## Qué no hacer
 
@@ -83,4 +84,4 @@ Sin herramienta no hay pase de fase (`AGENTS.md` §4.1): antes de razonar a mano
 - No uses el Modo Autónomo para saltarte preguntas abiertas, decisiones del usuario ni permisos de Git, despliegue o requerimientos.
 - No dejes decisiones solo en la conversación.
 
-> Adaptación: al instalar la plantilla en `<NOMBRE-PROYECTO>`, reemplaza `<PROYECTO-ENGRAM>` y `<SCRIPT-CICLO-LOCAL>` por los valores reales del proyecto.
+> Adaptación: al instalar la plantilla en `<NOMBRE-PROYECTO>`, reemplaza `<SCRIPT-CICLO-LOCAL>` y `<COMANDO-VERIFICACION>` por los valores reales del proyecto.
