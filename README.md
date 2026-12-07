@@ -106,10 +106,12 @@ Consulta el detalle completo en [docs/HERRAMIENTAS_IA.md](docs/HERRAMIENTAS_IA.m
    - `<CARPETA-PRUEBAS>`: ruta de pruebas (ej. `tests` o `pruebas`), incluido el nodo `Red` del diagrama Mermaid.
    - `<RUTAS-PRIVADAS>`: rutas locales sensibles excluidas de Git, MCPs y modelos gratuitos.
    - `<CARPETA-DEL-PROYECTO>`: marcador para rutas absolutas en documentación.
+   - `<SCRIPT-CICLO-LOCAL>`: comando de invocación del script de ciclo local (por defecto `python scripts/ciclo-local.py`).
 
    Archivos donde reemplazar marcadores:
-   - `AGENTS.md`, `CLAUDE.md`, `agents/pi-dispatcher.md`, `agents/explorer-spec.md`, `agents/qa-git-leader.md`, `.github/copilot-instructions.md`
-   - `openspec/config.yaml`, `.mcp.json`, `.pi/mcp.json`, `.pi/settings.json`, `.pi/sdd.json`, `opencode.json`, `.cbmignore`, `README.md`
+   - `AGENTS.md`, `CLAUDE.md`, `agents/pi-dispatcher.md`, `agents/explorer-spec.md`, `agents/qa-git-leader.md`, `.github/copilot-instructions.md`, `.claude/skills/orquestacion-microsesiones/SKILL.md`
+   - `openspec/config.yaml`, `.mcp.json`, `.pi/mcp.json`, `.pi/settings.json`, `.pi/sdd.json`, `opencode.json`, `.cbmignore`, `scripts/ciclo-local.py`, `specs/README.md`, `README.md`
+   - `docs/REQUERIMIENTOS.md`, `docs/BUGS.md`, `docs/HERRAMIENTAS_IA.md`, `docs/CONECTAR-NOTEBOOKLM.md`, `docs/memoria/estado-actual.md`
 3. Haz commit inicial de la configuración en tu rama base (`main` o `develop`).
 4. Crea los 4 entornos aislados por agente ejecutando:
 
